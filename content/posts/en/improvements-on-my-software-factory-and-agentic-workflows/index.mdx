@@ -1,0 +1,270 @@
+---
+title: "Improvements on My Software Factory and Agentic Workflows"
+description: "A month later, an update on the software factory that runs my monorepo. It covers six changes to the factory and to how I work around it."
+date: "2026-12-03"
+---
+
+import { formatDate } from "@lib/format-date";
+
+export const title = "Improvements on My Software Factory and Agentic Workflows";
+export const date = "2026-12-03";
+
+# {title}
+
+<p>{formatDate(date)}</p>
+
+## A Month Later
+
+A month ago, I wrote about [the software factory](/en/how-i-built-a-software-factory/) that runs my monorepo. A label on a GitHub issue starts an agent, and the agent takes the work to reviewed pull requests. This post is an update on it.
+
+A month is a long time in this space. In that month, I improved the factory and changed how I work around it. This post covers six changes:
+
+1. I moved my daily agent work from heavy GUI apps to a terminal multiplexer, first Herdr's TUI and now Rex.
+2. A chief-of-staff agent runs that multiplexer with me.
+3. The factory now triages, researches, and files its own issues, and small bugs take a fast lane.
+4. Each step of the factory can use a different model and harness.
+5. Reviewers score every pull request before it reaches me.
+6. A bot turns X posts into issues, and the factory takes them from there.
+
+<figure>
+  <div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Multiplexer and factory layers diagram" tabIndex={0}>
+    <img className="my-0 h-auto w-full min-w-240 max-w-none md:min-w-0" src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/two-layers.svg" alt="I reach the chief of staff from the Mac or the Rex phone app. The Operation Plane is Rex on the Mac Studio. It holds the Workspaces and Agents, the chief of staff, and an hourly heartbeat. The heartbeat reports to the chief of staff. The chief of staff works with the Workspaces. The software factory runs on GitHub Actions runners. It holds Triage Runs, Research Runs, Implementation Runs, and Retros. The chief of staff files issues and adds labels. The factory sends back handoffs, pull requests, and scores." width={1200} height={700} />
+  </div>
+  <figcaption className="md:hidden">Scroll sideways to read the full diagram on a phone.</figcaption>
+</figure>
+
+The factory builds the code, and the multiplexer holds everything else. The chief of staff is the bridge between the two.
+
+## From Agent GUIs to a Terminal Multiplexer
+
+For a long time in AI terms, I worked mostly in the Codex ecosystem, and mostly in the Codex app. Over time, I got tired of heavy agent GUIs. Desktop apps use more resources, and the Codex app started to lose coherence for me. Many powerful features are also locked to the desktop apps, especially on the Codex side. The harnesses themselves are more like building blocks, and they are still very powerful. So I started to build my own setup from those blocks.
+
+I think the tools are converging on the same shape: a wrapper around the agent harnesses, as a GUI or a TUI. [T3 Code](https://github.com/pingdotgg/t3code) is one on the GUI side. Herdr, tmux, cmux, and Rex are on the terminal side. I prefer the terminal side.
+
+I still use the same agents: [Claude Code](https://github.com/anthropics/claude-code), [Codex CLI](https://github.com/openai/codex), and [Grok Build](https://x.ai/cli). I see a model and its harness as one thing. Labs post-train their models against their own harness, not only against the API. OpenAI's [Codex prompting guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) says its model "has been trained to excel" at the `apply_patch` diff format. Nicolas Bustamante calls this [model-harness fit](https://nicolasbustamante.com/blog/model-harness-fit). So a model is probably at its best in its own CLI, and for now I stay with the native ones.
+
+What changed is the place where the agents run. I discovered terminal multiplexers late, at least from the AI point of view. The [Herdr TUI](https://github.com/herdrdev/herdr) was my way in. It has mouse support, and it shows whether each agent is working, blocked, or done. That made a multiplexer feel friendly to me, not like a tool for terminal experts. Later I tried Rex, from Superlogical, and I still use it today.
+
+A multiplexer holds terminals in groups. In my words, a Workspace is a named group of Tabs, a Tab holds one or more Panes, and a Pane is one terminal. An Agent is a named Pane that runs an agent CLI. Each Agent continues one Conversation, so I can stop it and resume it later.
+
+This model fits agents well, for a few reasons:
+
+- **Every agent is visible.** I can look at any Pane and see what it does.
+- **It has a command line.** Agents and scripts can open Tabs, read Panes, and send input to other agents.
+- **Long processes have a home.** Log tails and servers sit in labelled Tabs where I can find them.
+- **The work survives the window.** The multiplexer server keeps it when I close the app.
+
+I usually have several Workspaces open at a time, and each one holds one concern, such as scheduled workflows or the factory runners. Agents already live in the terminal, and the multiplexer gives them neighbors.
+
+## Moving Between Multiplexers
+
+Once the multiplexer held real work, I wanted to try Rex without choosing a tool forever. I wanted to be able to move, and to move back.
+
+So I wrote a skill for it, `switch-multiplexer`. It started with language: a short glossary, because the two tools use different names for the same things.
+
+<div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Multiplexer terms table" tabIndex={0}>
+  <table>
+    <thead>
+      <tr>
+        <th>My term</th>
+        <th>Herdr</th>
+        <th>Rex</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Workspace</td>
+        <td>workspace</td>
+        <td>session</td>
+      </tr>
+      <tr>
+        <td>Tab</td>
+        <td>tab</td>
+        <td>window</td>
+      </tr>
+      <tr>
+        <td>Pane</td>
+        <td>pane</td>
+        <td>block</td>
+      </tr>
+      <tr>
+        <td>Agent name</td>
+        <td>agent name</td>
+        <td>block label</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+The main idea is an abstraction over my agent control plane. The Switch checks everything first, and refuses as a whole if something isn't ready. Then it moves one Workspace at a time, and each agent continues its own Conversation on the other side.
+
+The Switch went through the factory like any other feature. Its first live run found a few gaps, and the factory fixed them soon after.
+
+For me, Rex combines the best parts of Ghostty and Herdr, so I favor it today. But the idea under both matters more. The multiplexer is now infrastructure for me, and the Switch lets me move it like any other service.
+
+## A Chief of Staff for the Operation Plane
+
+With many Workspaces, I became the message bus between them. That doesn't scale, and it's not where I want my attention.
+
+### What Didn't Work: One Dot for Everything
+
+This was not my first try. When I did everything in the Codex app, I used OpenAI's [Dots](https://openai.com/index/introducing-dots/) as a chief of staff. It didn't work well for me at that time. There were many approval prompts, and the same Dot handled my personal life and my software factory. Mixing the two was a bad idea. It also wasn't good at running issues and managing the factory.
+
+I still use ChatGPT for life stuff, and my Dot has recently started to give me useful observations about my habits. For code work, I now use a different setup.
+
+### What Works: A Dedicated Session
+
+My chief of staff today is simple: one Claude Code session with Opus 5.5 at medium effort. It runs Matt Pocock's [`chief-of-staff`](https://github.com/mattpocock/skills/tree/main/skills/in-progress/chief-of-staff) skill, which is still a work in progress. The skill tells one long-running agent to own a goal and work on two tracks. The tactical track completes the task in front of it. The strategic track improves the environment, so the next task goes better.
+
+Two things made this work where the Dot didn't. First, the factory basics were already in place, so the chief of staff starts runs instead of doing the work. Second, the model. Opus 5.5 is very good at this kind of coordination, and the model matters a lot here.
+
+The chief of staff keeps its memory in the monorepo's GitHub wiki, under one strict rule: write history, not the present. Every claim has a date, and old claims are marked as superseded, not rewritten. A new session reads the wiki and knows what was true and when.
+
+The skill doesn't create schedules, so I added a small heartbeat skill. A background session checks the Workspaces every hour and tells the chief of staff what changed. The chief of staff tells me only what is worth my attention.
+
+Today I use one chief of staff for everything. If a Workspace gets many moving parts, I may give it a chief of staff of its own, under the top-level one. I don't need that yet.
+
+### Guardrails
+
+The chief of staff coordinates, but it doesn't build. It files issues, and the factory builds them. Trust grew in small steps, and the decisions that matter, such as merges and credentials, stay with me.
+
+It isn't perfect. It's not very proactive, and it tends to forget things. But it responds very well to anything that comes from me.
+
+### From My Phone
+
+For a while, I turned on [Remote Control](https://code.claude.com/docs/en/remote-control) in the chief of staff's session. Then I could manage factory work from the Claude mobile app or the web app. It was a very simple way to get a crude version of OpenClaw, Hermes, or a Dot: an agent that I can reach from anywhere.
+
+Since Rex released its mobile app, I don't need that trick. I open the whole Operation Plane on my phone, including the chief of staff's Pane.
+
+## The Factory Feeds Itself
+
+This is the biggest change. In the first post, a label started implementation, and nothing else. Every issue still waited for me to read and sort it. The factory could build, but I was the inbox.
+
+### Three Kinds of Runs
+
+Now the same runners start three kinds of runs, each from its own label. The triage states, such as `needs-triage` and `needs-info`, come from Matt Pocock's [`triage`](https://github.com/mattpocock/skills/tree/main/skills/engineering/triage) skill.
+
+- **Triage Run** (`needs-triage`): reads the issue, picks a category, and picks the next state. The issue goes to me, to an agent, or to research.
+- **Research Run** (`needs-info`): finds the missing facts in primary sources, cites each one, and sends the issue back to triage. It follows the same idea as Matt's [`research`](https://github.com/mattpocock/skills/tree/main/skills/engineering/research) skill.
+- **Implementation Run** (`implementation:run`): the run from the first post, which takes the work to reviewed pull requests.
+
+<figure>
+  <div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Issue flow through the factory diagram" tabIndex={0}>
+    <img className="my-0 h-auto w-full min-w-240 max-w-none md:min-w-0" src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/issue-flow.svg" alt="Four inputs add the needs-triage label: me, the chief of staff, an X post through a bot, and Retro Findings. They all go to a Triage Run. Triage sends the issue to me, to a Research Run, to an agent, or to a Fast Lane check. A Research Run sends the issue back to triage. When an issue is ready for an agent, I add the run label, and an Implementation Run starts. When a bug passes all 5 Fast Lane conditions, an Implementation Run starts without me. The Implementation Run leads to a pull request with reviews and scores. Then I merge. A retro after every run files new issues as Retro Findings." width={1200} height={720} />
+  </div>
+  <figcaption className="md:hidden">Scroll sideways to read the full diagram on a phone.</figcaption>
+</figure>
+
+Every input adds the same label, so triage is the only door. Only a small bug with hard evidence goes straight to a run.
+
+### Retros Become Issues
+
+Every Implementation Run now ends with Matt's [`retro`](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro) skill. Each finding becomes a new issue with `needs-triage`, or new evidence on an issue that already covers it.
+
+That closes the loop: the factory finds its own problems, and triage decides what to do with them.
+
+### A Fast Lane for Small Bugs
+
+Triage can also start implementation by itself, through a narrow door I call the Fast Lane. A Triage Run may add `implementation:run` only when five conditions pass:
+
+1. The issue is a bug.
+2. It has hard evidence, such as a real reproduction.
+3. The fix needs no setting that only I may change.
+4. The fix doesn't touch the pipeline or the agent rules.
+5. One pull request is enough.
+
+Bug runs also follow Matt's [`diagnosing-bugs`](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs) skill. The pull request must show a command that fails before the fix and passes after it.
+
+## Any Harness, Any Step
+
+In the first post, one label could pick another agent for implementation. Now every kind of run has its own default, and one label changes it for one issue.
+
+<div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Run kind defaults table" tabIndex={0}>
+  <table>
+    <thead>
+      <tr>
+        <th>Run kind</th>
+        <th>Default</th>
+        <th>Override label</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Triage</td>
+        <td>Claude Code, Opus 5.5, medium effort</td>
+        <td><code>triage:codex</code>, <code>triage:grok</code></td>
+      </tr>
+      <tr>
+        <td>Research</td>
+        <td>Claude Code, Opus 5.5, medium effort</td>
+        <td><code>research:codex</code>, <code>research:grok</code></td>
+      </tr>
+      <tr>
+        <td>Implementation</td>
+        <td>Codex CLI, GPT-6.2 Sol, high effort</td>
+        <td><code>implementation:claude</code>, <code>implementation:grok</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+An override keeps each model's own settings. Claude runs Opus 5.5 at medium effort, Codex runs GPT-6.2 Sol at high effort, and Grok Build runs Grok 4.7 at high effort.
+
+This follows from how I see models. A model and its harness are one unit, so I don't pick one vendor for the whole factory. I pick a pair for each step. Today, Claude triages and researches, and Codex implements. If a new pair gets better at one step, I change one default.
+
+Review works the other way around: the reviewers always come from the other model families.
+
+I also pay for these subscriptions anyway, and I want to use all of them. A label per step is the simplest way I found to do that.
+
+## Scoring the Pull Requests
+
+In the first post, I said I wanted less human code review. I'm not there yet, but I added a signal that helps me decide where to look: every reviewer scores the pull request.
+
+The review itself didn't change. After the review round and the fixes, the run makes sure the local checks pass. Then each reviewer gets one more turn in its own session. It sees what changed and how each finding was handled. It replies with a score out of 10 and a one-sentence reason.
+
+The scores go into the pull request body as a table. This one is from a recent pull request that changed the scoring steps:
+
+<div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Review scores table" tabIndex={0}>
+  <table>
+    <thead>
+      <tr>
+        <th>Reviewer model and effort</th>
+        <th>Family</th>
+        <th>Score</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Claude Opus 5.5, medium</td>
+        <td>Anthropic</td>
+        <td>8/10</td>
+        <td>The fixes address the important findings, and the declines are reasonable, but lower stack layers still are not verified locally before publication.</td>
+      </tr>
+      <tr>
+        <td>Grok 4.7, high</td>
+        <td>xAI</td>
+        <td>10/10</td>
+        <td>The new steps commit a failed check on the owning layer, restack, and score only the rechecked top head.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+A score of 6 or lower gets a warning mark. A low score never blocks anything. It only tells me where to read first.
+
+Scores are not approval yet. But if the scores and the outcomes after merge agree for a while, they could be the first step toward automatic approval for small changes.
+
+## From X Posts to Issues
+
+Many of my ideas start on X. I read a post about a library, a tool, or a technique, and think "I should try that in my monorepo". Then I forget it.
+
+Now I reply to the post and tag a bot. The bot reads the post and its links, and files an issue in the related GitHub project. The issue keeps the source post, my request, and a short summary of what the post and its docs say.
+
+From there, the issue is like any other. Triage, research, and the rest of the factory flow run in the standard way.
+
+## Less in My Head
+
+I started all of this to get work out of my head. A month later, more of it lives in labels, Panes, and a wiki. Issues sort themselves, small bugs reach a pull request on their own, and an X post can become a task while I scroll.
+
+What's left in my head is the part I actually want: deciding what matters, and pressing merge.
