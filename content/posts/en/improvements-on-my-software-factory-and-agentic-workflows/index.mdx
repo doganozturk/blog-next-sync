@@ -19,7 +19,7 @@ A month ago, I wrote about [the software factory](/en/how-i-built-a-software-fac
 
 A month is a long time in this space. In that month, I improved the factory and changed how I work around it. This post covers six changes:
 
-1. I moved my daily agent work from heavy GUI apps to a terminal multiplexer, first Herdr's TUI and now Rex.
+1. I moved my daily agent work from heavy GUI apps to a terminal multiplexer, first [Herdr's TUI](https://herdr.dev/tui/) and now [Rex](https://www.superlogical.com/).
 2. A chief-of-staff agent runs that multiplexer with me.
 3. The factory now triages, researches, and files its own issues, and small bugs take a fast lane.
 4. Each step of the factory can use a different model and harness.
@@ -39,11 +39,11 @@ The factory builds the code, and the multiplexer holds everything else. The chie
 
 For a long time in AI terms, I worked mostly in the Codex ecosystem, and mostly in the Codex app. Over time, I got tired of heavy agent GUIs. Desktop apps use more resources, and the Codex app started to lose coherence for me. Many powerful features are also locked to the desktop apps, especially on the Codex side. The harnesses themselves are more like building blocks, and they are still very powerful. So I started to build my own setup from those blocks.
 
-I think the tools are converging on the same shape: a wrapper around the agent harnesses, as a GUI or a TUI. [T3 Code](https://github.com/pingdotgg/t3code) is one on the GUI side. Herdr, tmux, cmux, and Rex are on the terminal side. I prefer the terminal side.
+I think the tools are converging on the same shape: a wrapper around the agent harnesses, as a GUI or a TUI. [T3 Code](https://github.com/pingdotgg/t3code) is one on the GUI side. [Herdr](https://herdr.dev/tui/), [tmux](https://github.com/tmux/tmux), [cmux](https://cmux.com/), and [Rex](https://www.superlogical.com/) are on the terminal side. I prefer the terminal side.
 
 I still use the same agents: [Claude Code](https://github.com/anthropics/claude-code), [Codex CLI](https://github.com/openai/codex), and [Grok Build](https://x.ai/cli). I see a model and its harness as one thing. Labs post-train their models against their own harness, not only against the API. OpenAI's [Codex prompting guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) says its model "has been trained to excel" at the `apply_patch` diff format. Nicolas Bustamante calls this [model-harness fit](https://nicolasbustamante.com/blog/model-harness-fit). So a model is probably at its best in its own CLI, and for now I stay with the native ones.
 
-What changed is the place where the agents run. I discovered terminal multiplexers late, at least from the AI point of view. The [Herdr TUI](https://github.com/herdrdev/herdr) was my way in. It has mouse support, and it shows whether each agent is working, blocked, or done. That made a multiplexer feel friendly to me, not like a tool for terminal experts. Later I tried Rex, from Superlogical, and I still use it today.
+What changed is the place where the agents run. I discovered terminal multiplexers late, at least from the AI point of view. The [Herdr TUI](https://herdr.dev/tui/) was my way in. It has mouse support, and it shows whether each agent is working, blocked, or done. That made a multiplexer feel friendly to me, not like a tool for terminal experts. Later I tried Rex, from Superlogical, and I still use it today.
 
 A multiplexer holds terminals in groups. In my words, a Workspace is a named group of Tabs, a Tab holds one or more Panes, and a Pane is one terminal. An Agent is a named Pane that runs an agent CLI. Each Agent continues one Conversation, so I can stop it and resume it later.
 
@@ -100,7 +100,7 @@ The main idea is an abstraction over my agent control plane. The Switch checks e
 
 The Switch went through the factory like any other feature. Its first live run found a few gaps, and the factory fixed them soon after.
 
-For me, Rex combines the best parts of Ghostty and Herdr, so I favor it today. But the idea under both matters more. The multiplexer is now infrastructure for me, and the Switch lets me move it like any other service.
+For me, Rex combines the best parts of [Ghostty](https://ghostty.org/) and Herdr, so I favor it today. But the idea under both matters more. The multiplexer is now infrastructure for me, and the Switch lets me move it like any other service.
 
 ## A Chief of Staff for the Operation Plane
 
@@ -132,7 +132,7 @@ It isn't perfect. It's not very proactive, and it tends to forget things. But it
 
 ### From My Phone
 
-For a while, I turned on [Remote Control](https://code.claude.com/docs/en/remote-control) in the chief of staff's session. Then I could manage factory work from the Claude mobile app or the web app. It was a very simple way to get a crude version of OpenClaw, Hermes, or a Dot: an agent that I can reach from anywhere.
+For a while, I turned on [Remote Control](https://code.claude.com/docs/en/remote-control) in the chief of staff's session. Then I could manage factory work from the Claude mobile app or the web app. It was a very simple way to get a crude version of [OpenClaw](https://openclaw.ai/), [Hermes](https://hermes-agent.nousresearch.com/), or a [Dot](https://openai.com/index/introducing-dots/): an agent that I can reach from anywhere.
 
 Since Rex released its mobile app, I don't need that trick. I open the whole Operation Plane on my phone, including the chief of staff's Pane.
 
