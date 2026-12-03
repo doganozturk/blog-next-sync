@@ -1,4 +1,5 @@
 import { expect, test, mock } from "bun:test";
+import type { MDXContent } from "mdx/types";
 import { render, screen, within } from "@testing-library/react";
 import RootPage from "../../src/app/page";
 import RootLayout, { metadata } from "../../src/app/layout";
@@ -48,4 +49,34 @@ test("post routes render the loaded document inside the article", async () => {
   const page = await PostPage({ params: Promise.resolve({ lang: "en", slug: "coverage-render-fixture" }) });
   render(page);
   expect(within(screen.getByRole("article")).getByText("Loaded post document")).toBeInTheDocument();
+});
+
+test("post routes name focusable Markdown table regions from their headers", async () => {
+  const content: MDXContent = ({ components }) => {
+    const Table = components?.table;
+    if (!Table || typeof Table === "string") throw new Error("Expected a Markdown table component");
+    return <>
+      {["Column", "Status", ""].map((heading) => (
+        <Table key={heading}>
+          <thead><tr><th>{heading}</th></tr></thead>
+          <tbody><tr><td>Value</td></tr></tbody>
+        </Table>
+      ))}
+    </>;
+  };
+
+  for (const [lang, label] of [["en", "Scrollable table"], ["tr", "Kaydırılabilir tablo"]] as const) {
+    const slug = "coverage-table-fixture";
+    mock.module(`@content/posts/${lang}/${slug}/index.mdx`, () => ({ default: content }));
+    const page = await PostPage({ params: Promise.resolve({ lang, slug }) });
+    const view = render(page);
+
+    for (const name of [`${label} Column`, `${label} Status`, label]) {
+      const region = screen.getByRole("region", { name });
+      expect(region).toHaveAttribute("tabindex", "0");
+      const table = within(region).getByRole("table");
+      expect(within(table).getByRole("cell", { name: "Value" })).toBeInTheDocument();
+    }
+    view.unmount();
+  }
 });
