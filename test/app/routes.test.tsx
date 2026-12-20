@@ -24,7 +24,7 @@ test("localized routes expose supported languages and reject unknown languages",
   }
   const params = Promise.resolve({ lang: "invalid" });
   expect(await homeMetadata({ params })).toEqual({});
-  expect(HomePage({ params })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  await expect(HomePage({ params })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
 });
 
 test("post routes derive static metadata and reject missing content", async () => {
@@ -37,7 +37,7 @@ test("post routes derive static metadata and reject missing content", async () =
   for (const lang of ["invalid", "en"]) {
     const params = Promise.resolve({ lang, slug: "missing-post-713" });
     expect(await postMetadata({ params })).toEqual({});
-    expect(PostPage({ params })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    await expect(PostPage({ params })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   }
 });
 
