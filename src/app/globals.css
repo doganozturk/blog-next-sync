@@ -4,6 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --container-diagram: 960px;
   --font-serif: Georgia, "Times New Roman", serif;
   --animate-post-header: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
   --animate-post-article: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
@@ -35,4 +36,9 @@
     .homepage-main { box-shadow: 0 0 0 1.5rem var(--color-stone-50); }
     .dark .homepage-main { box-shadow: 0 0 0 1.5rem var(--color-stone-950); }
   }
+}
+
+@utility diagram-width {
+  /* Center the diagram on the article, leaving the page gutters clear. */
+  margin-inline: calc(50% - min(var(--container-diagram) / 2, 50vw - 1.5rem));
 }

@@ -4,6 +4,7 @@ description: "A month later, an update on the software factory that runs my mono
 date: "2026-12-03"
 ---
 
+import { PostDiagram } from "~/components/post-diagram/post-diagram";
 import { formatDate } from "@lib/format-date";
 
 export const title = "Improvements on My Software Factory and Agentic Workflows";
@@ -26,12 +27,9 @@ A month is a long time in this space. In that month, I improved the factory and 
 5. Reviewers score every pull request before it reaches me.
 6. The [Grok bot](https://x.ai/bot) turns X posts into issues, and the factory takes them from there.
 
-<figure>
-  <div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Multiplexer and factory layers diagram" tabIndex={0}>
-    <img className="my-0 h-auto w-full min-w-240 max-w-none md:min-w-0" src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/two-layers.svg" alt="I reach the chief of staff from the Mac or the Rex phone app. The Operation Plane is Rex on the Mac Studio. It holds the Workspaces and Agents, the chief of staff, and an hourly heartbeat. The heartbeat reports to the chief of staff. The chief of staff works with the Workspaces. The software factory runs on GitHub Actions runners. It holds Triage Runs, Research Runs, Implementation Runs, and Retros. The chief of staff files issues and adds labels. The factory sends back handoffs, pull requests, and scores." width={1200} height={700} />
-  </div>
-  <figcaption className="md:hidden">Scroll sideways to read the full diagram on a phone.</figcaption>
-</figure>
+<PostDiagram label="Multiplexer and factory layers diagram">
+  <img src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/two-layers.svg" alt="I reach the chief of staff from the Mac or the Rex phone app. The Operation Plane is Rex on the Mac Studio. It holds the Workspaces and Agents, the chief of staff, and an hourly heartbeat. The heartbeat reports to the chief of staff. The chief of staff works with the Workspaces. The software factory runs on GitHub Actions runners. It holds Triage Runs, Research Runs, Implementation Runs, and Retros. The chief of staff files issues and adds labels. The factory sends back handoffs, pull requests, and scores." width={1200} height={700} />
+</PostDiagram>
 
 The factory builds the code, and the multiplexer holds everything else. The chief of staff is the bridge between the two.
 
@@ -148,12 +146,9 @@ Now the same runners start three kinds of runs, each from its own label. The tri
 - **Research Run** (`needs-info`): finds the missing facts in primary sources, cites each one, and sends the issue back to triage. It follows the same idea as Matt's [`research`](https://github.com/mattpocock/skills/tree/main/skills/engineering/research) skill.
 - **Implementation Run** (`implementation:run`): the run from the first post, which takes the work to reviewed pull requests.
 
-<figure>
-  <div className="max-w-full overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" role="region" aria-label="Issue flow through the factory diagram" tabIndex={0}>
-    <img className="my-0 h-auto w-full min-w-240 max-w-none md:min-w-0" src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/issue-flow.svg" alt="Four inputs add the needs-triage label: me, the chief of staff, an X post through a bot, and Retro Findings. They all go to a Triage Run. Triage sends the issue to me, to a Research Run, to an agent, or to a Fast Lane check. A Research Run sends the issue back to triage. When an issue is ready for an agent, I add the run label, and an Implementation Run starts. When a bug passes all 5 Fast Lane conditions, an Implementation Run starts without me. The Implementation Run leads to a pull request with reviews and scores. Then I merge. A retro after every run files new issues as Retro Findings." width={1200} height={720} />
-  </div>
-  <figcaption className="md:hidden">Scroll sideways to read the full diagram on a phone.</figcaption>
-</figure>
+<PostDiagram label="Issue flow through the factory diagram">
+  <img src="/images/posts/improvements-on-my-software-factory-and-agentic-workflows/issue-flow.svg" alt="Four inputs add the needs-triage label: me, the chief of staff, an X post through a bot, and Retro Findings. They all go to a Triage Run. Triage sends the issue to me, to a Research Run, to an agent, or to a Fast Lane check. A Research Run sends the issue back to triage. When an issue is ready for an agent, I add the run label, and an Implementation Run starts. When a bug passes all 5 Fast Lane conditions, an Implementation Run starts without me. The Implementation Run leads to a pull request with reviews and scores. Then I merge. A retro after every run files new issues as Retro Findings." width={1200} height={720} />
+</PostDiagram>
 
 Every input adds the same label, so triage is the only door. Only a small bug with hard evidence goes straight to a run.
 
