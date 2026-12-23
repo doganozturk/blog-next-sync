@@ -19,29 +19,15 @@ describe("ThemeSwitcherClient", () => {
     mockTheme = "system";
   });
 
-  it("renders desktop icon for the system preference", () => {
-    render(<ThemeSwitcherClient />);
-
-    expect(
-      screen.getByRole("button", {
-        name: "Theme: system. Switch to light",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("🖥️")).toBeInTheDocument();
-  });
-
-  it("renders sun icon for the light preference", () => {
-    mockTheme = "light";
-    render(<ThemeSwitcherClient />);
-
-    expect(screen.getByText("🌞")).toBeInTheDocument();
-  });
-
-  it("renders moon icon for the dark preference", () => {
-    mockTheme = "dark";
-    render(<ThemeSwitcherClient />);
-
-    expect(screen.getByText("🌚")).toBeInTheDocument();
+  it("keeps the icon decorative for each named theme", () => {
+    const { rerender } = render(<ThemeSwitcherClient />);
+    for (const theme of ["system", "light", "dark"]) {
+      mockTheme = theme;
+      rerender(<ThemeSwitcherClient />);
+      const button = screen.getByRole("button", { name: new RegExp(`^Theme: ${theme}\\.`) });
+      const icon = button.querySelector("svg");
+      expect(icon).toHaveAttribute("aria-hidden", "true");
+    }
   });
 
   it("switches from system to light", () => {
@@ -90,9 +76,6 @@ describe("ThemeSwitcher", () => {
 
     expect(placeholder).toBeInTheDocument();
     expect(placeholder?.textContent).toBe("\u00a0");
-    expect(screen.queryByText("🖥️")).not.toBeInTheDocument();
-    expect(screen.queryByText("🌞")).not.toBeInTheDocument();
-    expect(screen.queryByText("🌚")).not.toBeInTheDocument();
   });
 
   it("loads a client that can switch the theme", async () => {
@@ -112,7 +95,7 @@ describe("ThemeSwitcher", () => {
     const button = screen.getByRole("button", {
       name: "Theme: system. Switch to light",
     });
-    expect(screen.getByText("🖥️")).toBeInTheDocument();
+    expect(screen.getByRole("button").querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     fireEvent.click(button);
     expect(mockSetTheme).toHaveBeenCalledWith("light");
   });

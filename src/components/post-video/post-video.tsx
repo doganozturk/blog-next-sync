@@ -37,7 +37,7 @@ export function PostVideo({ id, title }: PostVideoProps) {
     <div className="relative my-8 aspect-video w-full overflow-hidden bg-black md:rounded-lg">
       <button
         type="button"
-        className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-600"
+        className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
         onClick={handleClick}
         aria-label={`Play video: ${title}`}
       >
@@ -47,7 +47,7 @@ export function PostVideo({ id, title }: PostVideoProps) {
           className="absolute inset-0 m-0! h-full! w-full! max-w-full! rounded-none! object-cover"
           loading="lazy"
         />
-        <span className="relative z-10 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110" aria-hidden="true">
+        <span className="relative z-10" aria-hidden="true">
           <svg viewBox="0 0 68 48" width="68" height="48">
             <path
               className="fill-neutral-900/80 group-hover:fill-red-600 group-focus-visible:fill-red-600"

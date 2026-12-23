@@ -20,8 +20,8 @@ function lint(source: string, filename = fixtureFile) {
 }
 
 describe("Blog authoring rules", () => {
-  test("accepts theme, Typography, variants, and generated Shiki token utilities", () => {
-    const result = lint(`export const Valid = () => <article className="prose prose-stone dark:prose-invert font-serif md:px-6 [&_code]:text-sm [&_[data-rehype-pretty-code-figure]_span]:text-[var(--shiki-light)]" />;`);
+  test("accepts theme, Typography, variants, and shared colors", () => {
+    const result = lint(`export const Valid = () => <article className="prose prose-stone dark:prose-invert font-serif md:px-6 [&_code]:text-sm text-ink" />;`);
     expect(result.status).toBe(0);
   }, 20_000);
 

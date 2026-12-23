@@ -9,7 +9,7 @@ interface PostSummaryListProps {
 
 export function PostSummaryList({ data }: PostSummaryListProps) {
   return (
-    <section className="min-w-0">
+    <section className="flex min-w-0 flex-col gap-10 md:gap-12">
       {data.map(({ title, description, permalink, date, lang }) => (
         <PostSummaryListItem
           key={permalink}

@@ -30,11 +30,10 @@ describe("PostSummaryListItem", () => {
     expect(heading).toHaveTextContent("Test Post");
   });
 
-  it("renders arrow icon that is aria-hidden", () => {
+  it("shows the title without an arrow", () => {
     render(<PostSummaryListItem {...defaultProps} />);
 
-    const arrow = screen.getByText("→");
-    expect(arrow).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText("→")).not.toBeInTheDocument();
   });
 
   it("renders link with correct href", () => {

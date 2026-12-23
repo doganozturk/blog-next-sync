@@ -15,21 +15,9 @@ import {
 
 const tsconfigRootDir = tsconfigRootDirFromMetaUrl(import.meta.url);
 
-// rehype-pretty-code supplies these variables on generated token spans.
-const shikiTokenClasses = [
-  "[&_[data-rehype-pretty-code-figure]_span]:text-[var(--shiki-light)]",
-  "dark:[&_[data-rehype-pretty-code-figure]_span]:text-[var(--shiki-dark)]",
-  "[&_[data-rehype-pretty-code-figure]_span]:[font-style:var(--shiki-light-font-style,inherit)]",
-  "dark:[&_[data-rehype-pretty-code-figure]_span]:[font-style:var(--shiki-dark-font-style,inherit)]",
-  "[&_[data-rehype-pretty-code-figure]_span]:[font-weight:var(--shiki-light-font-weight,inherit)]",
-  "dark:[&_[data-rehype-pretty-code-figure]_span]:[font-weight:var(--shiki-dark-font-weight,inherit)]",
-  "[&_[data-rehype-pretty-code-figure]_span]:[text-decoration:var(--shiki-light-text-decoration,inherit)]",
-  "dark:[&_[data-rehype-pretty-code-figure]_span]:[text-decoration:var(--shiki-dark-text-decoration,inherit)]",
-];
-
 const shadcnRules = {
   "shadcn/no-unknown-classes": "error",
-  "shadcn/no-arbitrary-values": ["error", { allow: shikiTokenClasses }],
+  "shadcn/no-arbitrary-values": "error",
   "shadcn/no-inline-styles": "error",
 };
 

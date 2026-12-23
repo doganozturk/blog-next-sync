@@ -15,10 +15,10 @@ interface HeaderProps {
 
 export function Header({ type, children }: HeaderProps) {
   return (
-    <header className={`flex items-start justify-between gap-4 py-6 md:pt-12 md:pb-8${type === HeaderType.Post ? " motion-safe:animate-post-header" : ""}`}>
+    <header className="flex items-center justify-between gap-4 pt-6 md:pt-14">
       <Link
         href={HOME_ROUTE}
-        className="flex min-w-0 items-center gap-4 md:gap-6"
+        className="flex min-h-11 min-w-0 items-center gap-4"
         aria-label={type === HeaderType.Post ? "back" : undefined}
       >
         {children}

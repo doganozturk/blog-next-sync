@@ -25,7 +25,7 @@ export function PostImage({
         alt={alt}
         width={width}
         height={height}
-        className="my-8 block h-auto w-full max-w-full rounded-none md:rounded-lg md:shadow-md"
+        className="my-8 block h-auto w-full max-w-full rounded-none md:rounded-md"
         loading="lazy"
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
       />

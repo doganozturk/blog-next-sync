@@ -28,8 +28,8 @@ describe("MainHeader", () => {
     render(<MainHeader />);
 
     const avatar = screen.getByAltText("Doğan Öztürk");
-    expect(avatar).toHaveAttribute("width", "100");
-    expect(avatar).toHaveAttribute("height", "100");
+    expect(avatar).toHaveAttribute("width", "48");
+    expect(avatar).toHaveAttribute("height", "48");
   });
 
   it("renders name heading", () => {
@@ -42,11 +42,10 @@ describe("MainHeader", () => {
   it("renders info text", () => {
     render(<MainHeader />);
 
-    const info = screen.getByText(/REFLECTIONS ON TECHNOLOGY,/);
+    const info = screen.getByText(/Reflections on technology,/);
     expect(info).toHaveTextContent(
-      "REFLECTIONS ON TECHNOLOGY, CULTURE, AND LIFE"
+      "Reflections on technology, culture, and life"
     );
-    expect(screen.getByText("CULTURE, AND LIFE")).toBeInTheDocument();
   });
 
   it("renders link to home page with locale", () => {

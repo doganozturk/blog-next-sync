@@ -78,7 +78,14 @@ for (const width of [390, 767, 769, 1280]) {
     for (const lang of ["en", "tr"]) {
       await page.goto(`/${lang}/`);
       await expect(page.getByRole("heading", { name: "Doğan Öztürk", level: 1 })).toBeVisible();
-      await expect(page.getByText("CULTURE, AND LIFE")).toHaveCSS("display", width < 768 ? "block" : "inline");
+      await expect(page.locator("header p")).toHaveText("Reflections on technology, culture, and life");
+      await expect(page.locator("header img")).toHaveCSS("width", "48px");
+      await expect(page.locator("h1")).toHaveCSS("font-size", "24px");
+      for (const link of await page.locator("header a, main a, footer a").all()) {
+        const target = await link.boundingBox();
+        expect(target?.width).toBeGreaterThanOrEqual(44);
+        expect(target?.height).toBeGreaterThanOrEqual(44);
+      }
       const button = page.getByRole("button", { name: /Theme:/ });
       const box = await button.boundingBox();
       expect(box?.width).toBeGreaterThanOrEqual(44);
@@ -88,31 +95,14 @@ for (const width of [390, 767, 769, 1280]) {
       const article = page.locator("main a").first();
       const title = await article.locator("h2").innerText();
       await article.click();
-      await expect(page.locator("article")).toContainText(title.replace("→", "").trim());
+      await expect(page.locator("article")).toContainText(title.trim());
+      await expect(page.locator("article")).toHaveCSS("font-size", "18px");
+      await expect(page.locator("article")).toHaveCSS("line-height", "30.6px");
       await expect(page.getByRole("link", { name: "back", exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
 }
-
-test("post entrance motion remains separate from the homepage and respects reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/en/");
-  for (const selector of ["header", "main", "footer"]) {
-    await expect(page.locator(selector)).toHaveCSS("animation-name", "none");
-  }
-
-  await page.locator("main a").first().click();
-  await expect(page.locator("header")).toHaveCSS("animation-name", "fadeIn");
-  await expect(page.locator("article")).toHaveCSS("animation-name", "fadeInUp");
-  await expect(page.locator("footer")).toHaveCSS("animation-name", "fadeIn");
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  for (const selector of ["header", "article", "footer"]) {
-    await expect(page.locator(selector)).toHaveCSS("animation-name", "none");
-  }
-});
 
 test("theme loading placeholder reserves the hydrated control footprint", async ({ browser }) => {
   const initial = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
@@ -177,7 +167,7 @@ test("inline code has a padded highlight without generated backticks in both the
 
 test("highlighted articles keep their generated token colors and scroll long code", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/en/how-do-we-test-our-front-end-applications-in-trendyol-go-part-2/");
 
   const article = page.locator("article");
@@ -276,4 +266,16 @@ test("article images and code blocks reach mobile edges while desktop stays cont
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   }
+});
+
+test("a wide table scrolls inside the article without splitting identifiers", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/en/improvements-on-my-software-factory-and-agentic-workflows/");
+  const region = page.getByRole("region", { name: "Multiplexer terms table" });
+  await region.getByRole("cell").first().evaluate((cell) => {
+    cell.textContent = "LongIdentifier".repeat(20);
+  });
+  await region.evaluate((element) => { element.scrollLeft = 100; });
+  expect(await region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
