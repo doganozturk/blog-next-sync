@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ThemeSwitcher } from "~/components/theme-switcher/theme-switcher";
-
-const HOME_ROUTE = "/en";
+import type { Lang } from "@data/posts/types";
 
 export enum HeaderType {
   Main = "main",
@@ -9,16 +8,17 @@ export enum HeaderType {
 }
 
 interface HeaderProps {
+  readonly lang: Lang;
   readonly type: HeaderType;
   readonly children: React.ReactNode;
 }
 
-export function Header({ type, children }: HeaderProps) {
+export function Header({ lang, type, children }: HeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-4 pt-6 md:pt-14">
+    <header className="mx-auto flex w-full max-w-160 items-start justify-between gap-4 pt-6 sm:pt-8 lg:pt-12">
       <Link
-        href={HOME_ROUTE}
-        className="flex min-h-11 min-w-0 items-center gap-4"
+        href={`/${lang}`}
+        className="flex min-h-11 min-w-0 items-center gap-3 sm:gap-4"
         aria-label={type === HeaderType.Post ? "back" : undefined}
       >
         {children}

@@ -80,7 +80,7 @@ for (const width of [390, 767, 769, 1280]) {
       await expect(page.getByRole("heading", { name: "Doğan Öztürk", level: 1 })).toBeVisible();
       await expect(page.locator("header p")).toHaveText("Reflections on technology, culture, and life");
       await expect(page.locator("header img")).toHaveCSS("width", "48px");
-      await expect(page.locator("h1")).toHaveCSS("font-size", "24px");
+      await expect(page.locator("h1")).toHaveCSS("font-size", width <= 480 ? "26px" : "28px");
       for (const link of await page.locator("header a, main a, footer a").all()) {
         const target = await link.boundingBox();
         expect(target?.width).toBeGreaterThanOrEqual(44);
@@ -93,12 +93,19 @@ for (const width of [390, 767, 769, 1280]) {
       expect(await button.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const article = page.locator("main a").first();
+      await expect(article.locator("time + h2")).toHaveCSS("font-size", "24px");
+      await expect(article.locator("p")).toHaveCSS("font-size", "16px");
+      await expect(article.locator("p")).toHaveCSS("line-height", "28px");
       const title = await article.locator("h2").innerText();
       await article.click();
-      await expect(page.locator("article")).toContainText(title.trim());
-      await expect(page.locator("article")).toHaveCSS("font-size", "18px");
-      await expect(page.locator("article")).toHaveCSS("line-height", "30.6px");
-      await expect(page.getByRole("link", { name: "back", exact: true })).toBeVisible();
+      await expect(page.locator("article > time + h1")).toHaveText(title);
+      expect(await button.boundingBox()).toEqual(box);
+      await expect(page.locator("article")).toHaveCSS("font-size", "16px");
+      await expect(page.locator("article")).toHaveCSS("line-height", "28px");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.getByRole("link", { name: "back", exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/${lang}/?$`));
+      expect(await button.boundingBox()).toEqual(box);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });

@@ -1,9 +1,10 @@
+import type { Lang } from "@data/posts/types";
 import { Header, HeaderType } from "~/components/header/header";
 import ExportedImage from "next-image-export-optimizer";
 
-export function MainHeader() {
+export function MainHeader({ lang }: { readonly lang: Lang }) {
   return (
-    <Header type={HeaderType.Main}>
+    <Header lang={lang} type={HeaderType.Main}>
       <ExportedImage
         src="/images/avatar.jpg"
         alt="Doğan Öztürk"
@@ -14,8 +15,8 @@ export function MainHeader() {
         className="size-12 shrink-0 rounded-full"
       />
       <div className="min-w-0">
-        <h1 className="font-serif text-2xl leading-tight tracking-tight">Doğan Öztürk</h1>
-        <p className="mt-0.5 text-sm leading-snug text-muted">
+        <h1 className="font-serif tracking-tight">Doğan Öztürk</h1>
+        <p className="mt-1 text-balance text-sm leading-snug text-muted">
           Reflections on technology, culture, and life
         </p>
       </div>

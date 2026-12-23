@@ -5,7 +5,7 @@ describe("Header", () => {
   it("renders children", async () => {
     const { Header, HeaderType } = await import("@/components/header/header");
     render(
-      <Header type={HeaderType.Main}>
+      <Header lang="en" type={HeaderType.Main}>
         <span>Test Child</span>
       </Header>
     );
@@ -16,7 +16,7 @@ describe("Header", () => {
   it("renders the theme control's loading placeholder", async () => {
     const { Header, HeaderType } = await import("@/components/header/header");
     render(
-      <Header type={HeaderType.Main}>
+      <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
       </Header>
     );
@@ -29,7 +29,7 @@ describe("Header", () => {
   it("renders link to home page with locale", async () => {
     const { Header, HeaderType } = await import("@/components/header/header");
     render(
-      <Header type={HeaderType.Main}>
+      <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
       </Header>
     );
@@ -41,7 +41,7 @@ describe("Header", () => {
   it("has aria-label='back' when type is Post", async () => {
     const { Header, HeaderType } = await import("@/components/header/header");
     render(
-      <Header type={HeaderType.Post}>
+      <Header lang="en" type={HeaderType.Post}>
         <span>Content</span>
       </Header>
     );
@@ -53,7 +53,7 @@ describe("Header", () => {
   it("has no aria-label when type is Main", async () => {
     const { Header, HeaderType } = await import("@/components/header/header");
     render(
-      <Header type={HeaderType.Main}>
+      <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
       </Header>
     );

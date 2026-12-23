@@ -78,8 +78,8 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
-      <MainHeader />
-      <main className="mt-14 min-w-0 md:mt-20">
+      <MainHeader lang={lang} />
+      <main className="mt-14 min-w-0">
         <PostSummaryList data={posts} />
       </main>
       <Footer />

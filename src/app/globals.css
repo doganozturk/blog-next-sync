@@ -45,6 +45,32 @@ html.dark {
 }
 
 @layer utilities {
+  header h1, article.prose h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    @media (width <= 30rem) { font-size: 1.625rem; }
+  }
+
+  main > section h2, article.prose h2 {
+    font-size: 1.5rem;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+  }
+
+  main > section a, article.prose {
+    font-size: 1rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  main > section a > time, article.prose > time {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
   article.prose {
     --tw-prose-body: var(--color-ink);
     --tw-prose-headings: var(--color-ink);
@@ -61,13 +87,14 @@ html.dark {
     --tw-prose-pre-bg: var(--code-surface);
     --tw-prose-th-borders: var(--color-line);
     --tw-prose-td-borders: var(--color-line);
-    font-size: 1.125rem;
-    line-height: 1.7;
 
-    & :is(h1, h2, h3, h4) { letter-spacing: -0.015em; }
-    & h1 { font-size: 2.125rem; line-height: 1.2; margin-bottom: 0.5rem; }
-    & h1 + p { margin: 0 0 2.5rem; font-size: 0.875rem; color: var(--color-muted); }
-    & h2 { font-size: 1.5rem; }
+    & h1 { margin: 0 0 2rem; letter-spacing: -0.018em; }
+    & h2 { margin: 3.5rem 0 1.5rem; text-wrap: balance; }
+    & h1 + h2 { margin-top: 0; }
+    & h3 { font-size: 1.125rem; margin: 2.25rem 0 1.5rem; }
+    & :is(h3, h4) { letter-spacing: -0.015em; }
+    & :is(p, ul, ol) { margin-block: 1.5rem; }
+    & :is(li, li p) { margin-block: 0.75rem; }
     & a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; font-weight: inherit; }
     & code::before, & code::after { content: none; }
     & :not(pre) > code {
@@ -78,7 +105,7 @@ html.dark {
       font-weight: normal;
     }
 
-    & pre { font-size: 0.875rem; line-height: 1.65; border-radius: 0.375rem; }
+    & pre { font-size: 0.8125rem; line-height: 1.65; border-radius: 0.375rem; }
     @media (width < 48rem) {
       & pre { border-radius: 0; }
       & [data-rehype-pretty-code-figure] { margin-inline: -1rem; }

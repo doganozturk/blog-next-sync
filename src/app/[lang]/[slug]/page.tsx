@@ -103,9 +103,9 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <>
-      <PostHeader />
-      <main className="mt-10 min-w-0 md:mt-14">
-        <article className="prose max-w-none wrap-break-word prose-headings:font-serif prose-headings:font-normal prose-h1:text-balance prose-pre:overflow-x-auto">
+      <PostHeader lang={lang} />
+      <main className="mt-14 min-w-0">
+        <article className="prose max-w-none wrap-break-word prose-headings:font-serif prose-headings:font-normal prose-pre:overflow-x-auto">
           <Content
             components={{
               table: (props) => (

@@ -10,9 +10,9 @@ import { formatDate, Locale } from "@lib/format-date";
 export const title = "Amsterdam JSNation 2019";
 export const date = "2019-06-11";
 
-# {title}
+<time dateTime={date}>{formatDate(date, Locale.en)}</time>
 
-<p>{formatDate(date, Locale.en)}</p>
+# {title}
 
 _\* This article is also available in [Turkish](/tr/amsterdam-jsnation-2019/)._
 

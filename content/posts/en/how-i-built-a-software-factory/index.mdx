@@ -10,9 +10,9 @@ import { formatDate } from "@lib/format-date";
 export const title = "How I Built a Software Factory for Personal Work";
 export const date = "2026-11-02";
 
-# {title}
+<time dateTime={date}>{formatDate(date)}</time>
 
-<p>{formatDate(date)}</p>
+# {title}
 
 Last year, I wrote about [how coding agents had changed my work](/en/of-sharks-network-cables-and-the-end-of-coding/). In that post, I guessed that we would soon provide an input, expect an output, and think less about the code. I also wondered if the infrastructure around these things could be challenging and fun in its own way. As working with agents and the primitives around agentic development matured (sort of 🤷), handing off more of the work to agents started to make much more sense. I have a monorepo, which this blog is also part of, that I use as a playground for trying all kinds of emerging agentic development practices. So I wanted to push this workflow as far as I could.
 

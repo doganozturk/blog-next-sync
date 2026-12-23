@@ -10,9 +10,9 @@ import { formatDate, Locale } from "@lib/format-date";
 export const title = "Web Components";
 export const date = "2019-06-17";
 
-# {title}
+<time dateTime={date}>{formatDate(date, Locale.tr)}</time>
 
-<p>{formatDate(date, Locale.tr)}</p>
+# {title}
 
 _\* Bu makale [İngilizce](/web-components/) olarak da okunabilir._
 

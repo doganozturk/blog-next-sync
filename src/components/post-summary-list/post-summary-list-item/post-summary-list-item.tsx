@@ -35,11 +35,11 @@ export function PostSummaryListItem({
       prefetch={false}
       className="group block wrap-anywhere"
     >
-      <h2 className="font-serif text-2xl leading-snug tracking-tight text-pretty group-hover:text-accent group-focus-visible:text-accent">
+      <time dateTime={date}>{formatDate(date, locale)}</time>
+      <h2 className="font-serif group-hover:text-accent group-focus-visible:text-accent">
         {title}
       </h2>
-      <p className="mt-1 text-sm text-muted">{formatDate(date, locale)}</p>
-      <p className="mt-2 text-muted">{description}</p>
+      <p className="mt-3 text-muted">{description}</p>
     </Link>
   );
 }
