@@ -8,7 +8,7 @@ export const dynamicComponentLoaders = new Map<
   () => Promise<ComponentType>
 >();
 
-mock.module("next/dynamic", () => ({
+await mock.module("next/dynamic", () => ({
   default: (
     loader: () => Promise<ComponentType>,
     options?: { loading?: ComponentType },
@@ -19,9 +19,9 @@ mock.module("next/dynamic", () => ({
   },
 }));
 
-mock.module("server-only", () => ({}));
+await mock.module("server-only", () => ({}));
 
-mock.module("next/link", () => ({
+await mock.module("next/link", () => ({
   default: ({
     href,
     children,
@@ -39,7 +39,7 @@ mock.module("next/link", () => ({
   },
 }));
 
-mock.module("next/image", () => ({
+await mock.module("next/image", () => ({
   default: ({
     src,
     alt,
@@ -71,7 +71,7 @@ mock.module("next/image", () => ({
   },
 }));
 
-mock.module("next-image-export-optimizer", () => ({
+await mock.module("next-image-export-optimizer", () => ({
   default: ({
     src,
     alt,

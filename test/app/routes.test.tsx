@@ -43,7 +43,7 @@ test("post routes derive static metadata and reject missing content", async () =
 
 
 test("post routes render the loaded document inside the article", async () => {
-  mock.module("@content/posts/en/coverage-render-fixture/index.mdx", () => ({
+  await mock.module("@content/posts/en/coverage-render-fixture/index.mdx", () => ({
     default: () => <p>Loaded post document</p>,
   }));
   const page = await PostPage({ params: Promise.resolve({ lang: "en", slug: "coverage-render-fixture" }) });
@@ -67,7 +67,7 @@ test("post routes name focusable Markdown table regions from their headers", asy
 
   for (const [lang, label] of [["en", "Scrollable table"], ["tr", "Kaydırılabilir tablo"]] as const) {
     const slug = "coverage-table-fixture";
-    mock.module(`@content/posts/${lang}/${slug}/index.mdx`, () => ({ default: content }));
+    await mock.module(`@content/posts/${lang}/${slug}/index.mdx`, () => ({ default: content }));
     const page = await PostPage({ params: Promise.resolve({ lang, slug }) });
     const view = render(page);
 

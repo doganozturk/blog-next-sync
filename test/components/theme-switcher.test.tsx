@@ -6,7 +6,7 @@ import { dynamicComponentLoaders } from "../setup";
 const mockSetTheme = mock(() => {});
 let mockTheme = "system";
 
-mock.module("next-themes", () => ({
+await mock.module("next-themes", () => ({
   useTheme: () => ({
     theme: mockTheme,
     setTheme: mockSetTheme,

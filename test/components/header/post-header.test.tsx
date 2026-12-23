@@ -2,7 +2,7 @@ import { describe, expect, it, mock } from "bun:test";
 import { render, screen } from "@testing-library/react";
 import { PostHeader } from "@/components/header/post-header/post-header";
 
-mock.module("next-themes", () => ({
+await mock.module("next-themes", () => ({
   useTheme: () => ({
     resolvedTheme: "light",
     setTheme: () => {},
