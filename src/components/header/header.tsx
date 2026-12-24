@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ThemeSwitcher } from "~/components/theme-switcher/theme-switcher";
 import type { Lang } from "@data/posts/types";
 
-export enum HeaderType {
-  Main = "main",
-  Post = "post",
-}
+export const HeaderType = {
+  Main: "main",
+  Post: "post",
+} as const;
+
+export type HeaderType = (typeof HeaderType)[keyof typeof HeaderType];
 
 interface HeaderProps {
   readonly lang: Lang;

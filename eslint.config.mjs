@@ -4,6 +4,8 @@ import reactHooksPlugin from "eslint-plugin-react-hooks";
 import * as mdxPlugin from "eslint-plugin-mdx";
 import { plugin as shadcnPlugin } from "@shadcn/lint";
 import {
+  allowDefaultExports,
+  mechanicalConfig,
   maintainabilityConfig,
   tsconfigRootDirFromMetaUrl,
   tseslint,
@@ -26,6 +28,14 @@ export default [
     ignores: workspaceIgnores,
   },
   ...tseslint.configs.recommended,
+  mechanicalConfig,
+  allowDefaultExports([
+    "eslint.config.mjs",
+    "next-sitemap.config.js",
+    "playwright.config.ts",
+    "test/browser/config.ts",
+    "src/app/**/{page,layout}.{js,jsx,ts,tsx}",
+  ]),
   maintainabilityConfig,
   typescriptParserRootConfig({
     tsconfigRootDir,
