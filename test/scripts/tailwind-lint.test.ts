@@ -57,5 +57,33 @@ describe("Blog authoring rules", () => {
       expect(invalid.output).toContain(rule);
     }
   }, 20_000);
+});
 
+describe("Blog post media", () => {
+  test("allows post components, diagram images, and examples", () => {
+    const source = [
+      '---\ntitle: "Using <img /> and ![Chart](/chart.png)"\n---',
+      '<PostImage src="/chart.png" alt="Chart" width={640} height={480} />',
+      '<PostVideo id="example" title="Demo" />',
+      '<PostDiagram label="Flow"><img src="/flow.svg" alt="Flow" /></PostDiagram>',
+      "The img, iframe and video tags include `<video>` and `![Chart](/chart.png)` examples.",
+      "```mdx\n<img />\n<iframe />\n<video />\n![Chart](/chart.png)\n```",
+    ].join("\n\n");
+    expect(lint(source, "content/posts/en/media/index.mdx").status).toBe(0);
+  }, 20_000);
+
+  test.each([
+    ["![Chart](/chart.png)", "PostImage"],
+    ["![Chart][chart]\n\n[chart]: /chart.png", "PostImage"],
+    ["<PostDiagram>\n\n![Chart](/chart.png)\n\n</PostDiagram>", "PostImage"],
+    ["<img />", "PostImage"],
+    ["<iframe />", "PostVideo"],
+    ["<video />", "PostVideo"],
+    ["<PostDiagram><iframe /></PostDiagram>", "PostVideo"],
+    ["<PostDiagram><video /></PostDiagram>", "PostVideo"],
+  ])("rejects %s", (source, component) => {
+    const result = lint(source, "content/posts/tr/media/index.mdx");
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(component);
+  }, 20_000);
 });

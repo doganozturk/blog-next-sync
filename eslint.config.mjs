@@ -23,6 +23,27 @@ const shadcnRules = {
   "shadcn/no-inline-styles": "error",
 };
 
+const postMedia = {
+  create(context) {
+    return {
+      "MDImage, MDImageReference"(node) {
+        context.report({ node, message: "Replace Markdown images with PostImage, or use <img> inside PostDiagram for wide diagrams." });
+      },
+      "JSXOpeningElement[name.name='img']"(node) {
+        const inDiagram = context.sourceCode.getAncestors(node).some(
+          (ancestor) => ancestor.type === "JSXElement" && ancestor.openingElement.name.name === "PostDiagram",
+        );
+        if (!inDiagram) {
+          context.report({ node, message: "Use PostImage or wrap wide diagrams in PostDiagram." });
+        }
+      },
+      "JSXOpeningElement[name.name='iframe'], JSXOpeningElement[name.name='video']"(node) {
+        context.report({ node, message: "Raw video and iframe elements are unsupported. Use PostVideo for YouTube videos." });
+      },
+    };
+  },
+};
+
 export default [
   {
     ignores: workspaceIgnores,
@@ -73,9 +94,14 @@ export default [
   {
     ...mdxPlugin.flat,
     files: ["content/**/*.mdx"],
-    plugins: { ...mdxPlugin.flat.plugins, shadcn: shadcnPlugin },
+    plugins: {
+      ...mdxPlugin.flat.plugins,
+      shadcn: shadcnPlugin,
+      blog: { rules: { "post-media": postMedia } },
+    },
     rules: {
       ...mdxPlugin.flat.rules,
+      "blog/post-media": "error",
       // The MDX parser emits article expressions that these JS rules mistake for unused code.
       "no-unused-expressions": "off",
       "@typescript-eslint/no-unused-expressions": "off",
