@@ -39,38 +39,6 @@ await mock.module("next/link", () => ({
   },
 }));
 
-await mock.module("next/image", () => ({
-  default: ({
-    src,
-    alt,
-    width,
-    height,
-    priority,
-    unoptimized,
-    ...props
-  }: {
-    src: string;
-    alt: string;
-    width?: number;
-    height?: number;
-    priority?: boolean;
-    unoptimized?: boolean;
-    [key: string]: unknown;
-  }) => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const React = require("react");
-    return React.createElement("img", {
-      src,
-      alt,
-      width,
-      height,
-      ...(priority && { "data-priority": "true" }),
-      ...(unoptimized && { "data-unoptimized": "true" }),
-      ...props,
-    });
-  },
-}));
-
 await mock.module("next-image-export-optimizer", () => ({
   default: ({
     src,

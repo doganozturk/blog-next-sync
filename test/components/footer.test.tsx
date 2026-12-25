@@ -12,14 +12,14 @@ describe("Footer", () => {
     expect(screen.getByText("LinkedIn")).toBeInTheDocument();
   });
 
-  it("has correct href for Email link", () => {
+  it("the Email link opens a message to the author", () => {
     render(<Footer />);
 
     const emailLink = screen.getByText("Email");
     expect(emailLink).toHaveAttribute("href", "mailto:doganozturk2005@gmail.com");
   });
 
-  it("has correct href for X link", () => {
+  it("the X link opens the author’s profile", () => {
     render(<Footer />);
 
     const xLink = screen.getByText("X");
@@ -28,7 +28,7 @@ describe("Footer", () => {
     expect(xLink).toHaveAttribute("rel", "noopener");
   });
 
-  it("has correct href for GitHub link", () => {
+  it("the GitHub link opens the author’s profile", () => {
     render(<Footer />);
 
     const githubLink = screen.getByText("GitHub");
@@ -37,7 +37,7 @@ describe("Footer", () => {
     expect(githubLink).toHaveAttribute("rel", "noopener");
   });
 
-  it("has correct href for LinkedIn link", () => {
+  it("the LinkedIn link opens the author’s profile", () => {
     render(<Footer />);
 
     const linkedinLink = screen.getByText("LinkedIn");

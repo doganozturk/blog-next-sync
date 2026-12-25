@@ -100,10 +100,3 @@ export function getPostBySlug(slug: string, lang: Lang): PostData | null {
     slug,
   };
 }
-
-export function getPostByPermalink(permalink: string): PostData | null {
-  const lang: Lang = permalink.startsWith("/tr/") ? "tr" : "en";
-  const slug = permalink.replace(/^\/(en|tr)\//, "").replace(/\/$/, "");
-
-  return getPostBySlug(slug, lang);
-}

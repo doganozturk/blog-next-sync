@@ -6,7 +6,6 @@ import {
   getAllSlugs,
   getPostParams,
   getPostBySlug,
-  getPostByPermalink,
 } from "@data/posts/server";
 
 describe("getAllPosts", () => {
@@ -177,51 +176,8 @@ describe("getPostBySlug", () => {
     expect(post).toBeNull();
   });
 
-  it("returns null for wrong language", () => {
-    const enSlugs = getAllSlugs("en");
-    const firstEnSlug = enSlugs[0];
-    const post = getPostBySlug(firstEnSlug, "tr");
-
-    expect(post === null || post.frontmatter.lang === "tr").toBe(true);
-  });
-});
-
-describe("getPostByPermalink", () => {
-  it("returns post data for valid English permalink", () => {
-    const posts = getAllPosts("en");
-    const firstPost = posts[0];
-    const post = getPostByPermalink(firstPost.permalink);
-
-    expect(post).not.toBeNull();
-    expect(post!.frontmatter.permalink).toBe(firstPost.permalink);
-  });
-
-  it("returns post data for valid Turkish permalink", () => {
-    const posts = getAllPosts("tr");
-    if (posts.length > 0) {
-      const firstPost = posts[0];
-      const post = getPostByPermalink(firstPost.permalink);
-
-      expect(post).not.toBeNull();
-      expect(post!.frontmatter.permalink).toBe(firstPost.permalink);
-    }
-  });
-
-  it("returns null for non-existent permalink", () => {
-    const post = getPostByPermalink("/en/non-existent-post/");
-
-    expect(post).toBeNull();
-  });
-
-  it("correctly identifies language from permalink", () => {
-    const trPosts = getAllPosts("tr");
-    if (trPosts.length > 0) {
-      const trPost = getPostByPermalink(trPosts[0].permalink);
-      expect(trPost?.frontmatter.lang).toBe("tr");
-    }
-
-    const enPosts = getAllPosts("en");
-    const enPost = getPostByPermalink(enPosts[0].permalink);
-    expect(enPost?.frontmatter.lang).toBe("en");
+  it("does not serve an English-only post in Turkish", () => {
+    expect(getPostBySlug("bosphorus-metal-fest-2026", "en")).not.toBeNull();
+    expect(getPostBySlug("bosphorus-metal-fest-2026", "tr")).toBeNull();
   });
 });

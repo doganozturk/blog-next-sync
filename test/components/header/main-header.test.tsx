@@ -1,16 +1,9 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { render, screen } from "@testing-library/react";
 import { MainHeader } from "@/components/header/main-header/main-header";
 
-await mock.module("next-themes", () => ({
-  useTheme: () => ({
-    resolvedTheme: "light",
-    setTheme: () => {},
-  }),
-}));
-
 describe("MainHeader", () => {
-  it("renders avatar image with correct alt text", () => {
+  it("the avatar identifies Doğan Öztürk", () => {
     render(<MainHeader lang="en" />);
 
     const avatar = screen.getByAltText("Doğan Öztürk");
@@ -24,7 +17,7 @@ describe("MainHeader", () => {
     expect(avatar).toHaveAttribute("loading", "eager");
   });
 
-  it("renders avatar with correct dimensions", () => {
+  it("the avatar measures 48 by 48 pixels", () => {
     render(<MainHeader lang="en" />);
 
     const avatar = screen.getByAltText("Doğan Öztürk");

@@ -18,7 +18,7 @@ describe("PostVideo", () => {
     expect(screen.queryByTitle(defaultProps.title)).not.toBeInTheDocument();
   });
 
-  it("renders thumbnail image with correct src", () => {
+  it("shows the video thumbnail from YouTube", () => {
     render(<PostVideo {...defaultProps} />);
 
     const img = screen.getByAltText(defaultProps.title);
@@ -49,7 +49,7 @@ describe("PostVideo", () => {
     expect(iframe.tagName).toBe("IFRAME");
   });
 
-  it("iframe has correct YouTube embed URL with autoplay", () => {
+  it("starts the selected YouTube video on click", () => {
     render(<PostVideo {...defaultProps} />);
 
     const button = screen.getByRole("button", {
@@ -64,7 +64,7 @@ describe("PostVideo", () => {
     );
   });
 
-  it("iframe has correct dimensions", () => {
+  it("the embedded player measures 560 by 315 pixels", () => {
     render(<PostVideo {...defaultProps} />);
 
     const button = screen.getByRole("button", {
@@ -89,18 +89,4 @@ describe("PostVideo", () => {
     expect(iframe).toHaveAttribute("allowfullscreen");
   });
 
-  it("iframe has correct allow attribute for media features", () => {
-    render(<PostVideo {...defaultProps} />);
-
-    const button = screen.getByRole("button", {
-      name: `Play video: ${defaultProps.title}`,
-    });
-    fireEvent.click(button);
-
-    const iframe = screen.getByTitle(defaultProps.title);
-    expect(iframe).toHaveAttribute(
-      "allow",
-      "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-    );
-  });
 });

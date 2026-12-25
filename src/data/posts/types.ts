@@ -6,19 +6,19 @@ export function isLang(value: string): value is Lang {
 }
 
 export interface PostFrontmatter {
-  title: string;
-  description: string;
-  date: string;
-  permalink: string;
-  lang: Lang;
+  readonly title: string;
+  readonly description: string;
+  readonly date: string;
+  readonly permalink: string;
+  readonly lang: Lang;
 }
 
 export interface PostData {
-  frontmatter: PostFrontmatter;
-  slug: string;
+  readonly frontmatter: PostFrontmatter;
+  readonly slug: string;
 }
 
 export interface PostParams {
-  lang: Lang;
-  slug: string;
+  readonly lang: Lang;
+  readonly slug: string;
 }

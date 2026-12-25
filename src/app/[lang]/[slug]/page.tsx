@@ -8,14 +8,14 @@ import { isLang } from "@data/posts/types";
 import { getPostParams, getPostBySlug } from "@data/posts/server";
 
 type Props = {
-  readonly params: Promise<{ lang: string; slug: string }>;
+  readonly params: Promise<{ readonly lang: string; readonly slug: string }>;
 };
 
 function MarkdownTable({ children, label, ...props }: ComponentPropsWithoutRef<"table"> & { readonly label: string }) {
   const headerId = useId();
   const labelId = `${headerId}-label`;
   const sections = Children.map(children, (section) => {
-    if (isValidElement<{ id?: string }>(section) && section.type === "thead") {
+    if (isValidElement<{ readonly id?: string }>(section) && section.type === "thead") {
       return cloneElement(section, { id: headerId });
     }
     return section;
@@ -93,13 +93,8 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
-  let Content: MDXContent;
-  try {
-    const mdxModule = await import(`@content/posts/${lang}/${slug}/index.mdx`);
-    Content = mdxModule.default;
-  } catch {
-    notFound();
-  }
+  if (!getPostBySlug(slug, lang)) notFound();
+  const { default: Content }: { readonly default: MDXContent } = await import(`@content/posts/${lang}/${slug}/index.mdx`);
 
   return (
     <>

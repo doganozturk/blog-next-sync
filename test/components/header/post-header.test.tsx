@@ -1,13 +1,6 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { render, screen } from "@testing-library/react";
 import { PostHeader } from "@/components/header/post-header/post-header";
-
-await mock.module("next-themes", () => ({
-  useTheme: () => ({
-    resolvedTheme: "light",
-    setTheme: () => {},
-  }),
-}));
 
 describe("PostHeader", () => {
   it("renders back arrow", () => {

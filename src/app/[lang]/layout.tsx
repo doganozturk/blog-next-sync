@@ -5,7 +5,7 @@ import "~/app/globals.css";
 
 type Props = {
   readonly children: React.ReactNode;
-  readonly params: Promise<{ lang: string }>;
+  readonly params: Promise<{ readonly lang: string }>;
 };
 
 export function generateStaticParams() {

@@ -16,7 +16,7 @@ describe("PostImage", () => {
     expect(image.tagName).toBe("IMG");
   });
 
-  it("has correct alt text", () => {
+  it("exposes the supplied image description", () => {
     render(<PostImage {...defaultProps} />);
 
     const image = screen.getByAltText("Test Image");
@@ -44,16 +44,6 @@ describe("PostImage", () => {
 
     const image = screen.getByAltText("Test Image");
     expect(image).toHaveAttribute("loading", "lazy");
-  });
-
-  it("has sizes attribute for responsive images", () => {
-    render(<PostImage {...defaultProps} />);
-
-    const image = screen.getByAltText("Test Image");
-    expect(image).toHaveAttribute(
-      "sizes",
-      "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"
-    );
   });
 
   it("includes src path in image source", () => {

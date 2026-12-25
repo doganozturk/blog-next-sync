@@ -43,10 +43,10 @@ test("post routes derive static metadata and reject missing content", async () =
 
 
 test("post routes render the loaded document inside the article", async () => {
-  await mock.module("@content/posts/en/coverage-render-fixture/index.mdx", () => ({
+  await mock.module("@content/posts/en/bosphorus-metal-fest-2026/index.mdx", () => ({
     default: () => <p>Loaded post document</p>,
   }));
-  const page = await PostPage({ params: Promise.resolve({ lang: "en", slug: "coverage-render-fixture" }) });
+  const page = await PostPage({ params: Promise.resolve({ lang: "en", slug: "bosphorus-metal-fest-2026" }) });
   render(page);
   expect(within(screen.getByRole("article")).getByText("Loaded post document")).toBeInTheDocument();
 });
@@ -66,7 +66,7 @@ test("post routes name focusable Markdown table regions from their headers", asy
   };
 
   for (const [lang, label] of [["en", "Scrollable table"], ["tr", "Kaydırılabilir tablo"]] as const) {
-    const slug = "coverage-table-fixture";
+    const slug = "cross-platform-development-react-native-web";
     await mock.module(`@content/posts/${lang}/${slug}/index.mdx`, () => ({ default: content }));
     const page = await PostPage({ params: Promise.resolve({ lang, slug }) });
     const view = render(page);
@@ -79,4 +79,12 @@ test("post routes name focusable Markdown table regions from their headers", asy
     }
     view.unmount();
   }
+});
+
+test("a broken post stops the build with the module error", async () => {
+  const entry = { lang: "en", slug: "amsterdam-jsnation-2019" };
+  await mock.module(`@content/posts/${entry.lang}/${entry.slug}/index.mdx`, () => {
+    throw new Error("post module failed");
+  });
+  await expect(PostPage({ params: Promise.resolve(entry) })).rejects.toThrow("post module failed");
 });
