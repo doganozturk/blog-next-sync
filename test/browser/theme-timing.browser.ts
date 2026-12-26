@@ -12,8 +12,6 @@ for (const lang of ["en", "tr"]) {
     // Color timing must also stay synchronized while a pointer rests on a control.
     await page.locator("footer a").last().hover();
     const checkFade = async (change: () => Promise<unknown>, effectiveTheme: "light" | "dark") => {
-      // A round trip through Playwright can outlast the 300ms fade. Sample
-      // live progress inside the page before seeking to the color checkpoints.
       const fade = await page.evaluateHandle(() => {
         const root = document.documentElement;
         const changed = new Promise<void>((resolve) => {
@@ -24,23 +22,32 @@ for (const lang of ["en", "tr"]) {
           observer.observe(root, { attributes: true, attributeFilter: ["class"] });
         });
         const result = changed.then(async () => {
-          await new Promise(requestAnimationFrame);
-          const animations = document.documentElement.getAnimations().filter(
+          const animations = root.getAnimations().filter(
             (animation) => animation instanceof CSSTransition,
           );
+          // Freeze before yielding. A busy frame can outlast the entire fade.
+          for (const animation of animations) {
+            if (animation.playState !== "running" || animation.playbackRate !== 1) {
+              throw new Error(`Expected ${animation.transitionProperty} to be running at normal speed`);
+            }
+            animation.pause();
+          }
           await Promise.all(animations.map((animation) => animation.ready));
-          await new Promise(requestAnimationFrame);
+          // Advance by the same amount so any skew between transitions survives.
+          for (const animation of animations) {
+            if (typeof animation.currentTime !== "number") throw new Error("Missing fade time");
+            animation.currentTime += 150;
+          }
           const transitions = animations.map((animation) => ({
             timing: {
               duration: animation.effect!.getTiming().duration,
               delay: animation.effect!.getTiming().delay,
               easing: animation.effect!.getTiming().easing,
             },
-            progress: animation.effect!.getComputedTiming().progress!,
+            progress: animation.effect!.getComputedTiming().progress,
           }));
           const sample = (time: number) => {
             for (const animation of animations) {
-              animation.pause();
               animation.currentTime = time;
             }
             return {
@@ -54,7 +61,12 @@ for (const lang of ["en", "tr"]) {
           const start = sample(0);
           const midpoint = sample(150);
           const end = sample(300);
-          for (const animation of animations) animation.finish();
+          // Seeking alone would hide a fade that never finishes on its own.
+          for (const animation of animations) {
+            animation.currentTime = 0;
+            animation.play();
+          }
+          await Promise.all(animations.map((animation) => animation.finished));
           return { transitions, start, midpoint, end };
         });
         return { result };
@@ -69,7 +81,10 @@ for (const lang of ["en", "tr"]) {
         expect(midpoint[key]).not.toBe(end[key]);
       }
       for (const transition of transitions) expect(transition.timing).toEqual({ duration: 300, delay: 0, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
-      const progress = transitions.map((transition) => transition.progress);
+      const progress = transitions.map((transition) => {
+        if (typeof transition.progress !== "number") throw new Error("Fade is outside its active phase");
+        return transition.progress;
+      });
       expect(Math.min(...progress)).toBeGreaterThan(0);
       expect(Math.max(...progress) - Math.min(...progress)).toBeLessThanOrEqual(0.02);
       expect(midpoint.title).toBe(midpoint.ink);
