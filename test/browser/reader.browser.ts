@@ -71,6 +71,18 @@ test("manual themes override the system and persist; system mode follows changes
   await expect(page.locator("body")).toHaveCSS("background-color", darkBackground);
 });
 
+// Firefox can return 43.999992 CSS pixels for a 44px bounding box on Linux.
+const minimumTarget = 44 - 0.01;
+
+type Box = Awaited<ReturnType<Locator["boundingBox"]>>;
+
+function expectSameBox(actual: Box, expected: Box) {
+  if (!actual || !expected) throw new Error("Expected both controls to have a bounding box");
+  for (const field of ["x", "y", "width", "height"] as const) {
+    expect(actual[field]).toBeCloseTo(expected[field], 2);
+  }
+}
+
 for (const width of [390, 767, 769, 1280]) {
   test(`localized reader paths fit ${width}px and retain usable controls`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -83,13 +95,13 @@ for (const width of [390, 767, 769, 1280]) {
       await expect(page.locator("h1")).toHaveCSS("font-size", width <= 480 ? "26px" : "28px");
       for (const link of await page.locator("header a, main a, footer a").all()) {
         const target = await link.boundingBox();
-        expect(target?.width).toBeGreaterThanOrEqual(44);
-        expect(target?.height).toBeGreaterThanOrEqual(44);
+        expect(target?.width).toBeGreaterThanOrEqual(minimumTarget);
+        expect(target?.height).toBeGreaterThanOrEqual(minimumTarget);
       }
       const button = page.getByRole("button", { name: /Theme:/ });
       const box = await button.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(minimumTarget);
+      expect(box?.height).toBeGreaterThanOrEqual(minimumTarget);
       expect(await button.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const article = page.locator("main a").first();
@@ -99,13 +111,13 @@ for (const width of [390, 767, 769, 1280]) {
       const title = await article.locator("h2").innerText();
       await article.click();
       await expect(page.locator("article > time + h1")).toHaveText(title);
-      expect(await button.boundingBox()).toEqual(box);
+      expectSameBox(await button.boundingBox(), box);
       await expect(page.locator("article")).toHaveCSS("font-size", "16px");
       await expect(page.locator("article")).toHaveCSS("line-height", "28px");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole("link", { name: "back", exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/${lang}/?$`));
-      expect(await button.boundingBox()).toEqual(box);
+      expectSameBox(await button.boundingBox(), box);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
@@ -121,7 +133,7 @@ test("theme loading placeholder reserves the hydrated control footprint", async 
   const ready = await hydrated.newPage();
   await ready.goto("http://127.0.0.1:8830/en/");
   const control = await ready.getByRole("button", { name: /Theme:/ }).boundingBox();
-  expect(placeholder).toEqual(control);
+  expectSameBox(placeholder, control);
   await hydrated.close();
 });
 
@@ -285,4 +297,33 @@ test("a wide table scrolls inside the article without splitting identifiers", as
   await region.evaluate((element) => { element.scrollLeft = 100; });
   expect(await region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("a post remembers the selected theme after reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/en/web-components/");
+  const theme = page.getByRole("button", { name: /Theme:/ });
+  await theme.click();
+  await expect(theme).toHaveAccessibleName("Theme: light. Switch to dark");
+  await page.reload();
+  await expect(theme).toHaveAccessibleName("Theme: light. Switch to dark");
+  await expect(page.locator("html")).toHaveClass(/light/);
+});
+
+test("listing and post footers link to email and external profiles", async ({ page }) => {
+  for (const route of ["/en/", "/tr/web-components/"]) {
+    await page.goto(route);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:doganozturk2005@gmail.com");
+    for (const [name, href] of [
+      ["X", "https://x.com/dodothebird"],
+      ["GitHub", "https://github.com/doganozturk"],
+      ["LinkedIn", "https://linkedin.com/in/doganozturk"],
+    ]) {
+      const link = footer.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
+    }
+  }
 });

@@ -12,40 +12,57 @@ for (const lang of ["en", "tr"]) {
     // Color timing must also stay synchronized while a pointer rests on a control.
     await page.locator("footer a").last().hover();
     const checkFade = async (change: () => Promise<unknown>, effectiveTheme: "light" | "dark") => {
+      // A round trip through Playwright can outlast the 300ms fade. Sample
+      // live progress inside the page before seeking to the color checkpoints.
+      const fade = await page.evaluateHandle(() => {
+        const root = document.documentElement;
+        const changed = new Promise<void>((resolve) => {
+          const observer = new MutationObserver(() => {
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+        });
+        const result = changed.then(async () => {
+          await new Promise(requestAnimationFrame);
+          const animations = document.documentElement.getAnimations().filter(
+            (animation) => animation instanceof CSSTransition,
+          );
+          await Promise.all(animations.map((animation) => animation.ready));
+          await new Promise(requestAnimationFrame);
+          const transitions = animations.map((animation) => ({
+            timing: {
+              duration: animation.effect!.getTiming().duration,
+              delay: animation.effect!.getTiming().delay,
+              easing: animation.effect!.getTiming().easing,
+            },
+            progress: animation.effect!.getComputedTiming().progress!,
+          }));
+          const sample = (time: number) => {
+            for (const animation of animations) {
+              animation.pause();
+              animation.currentTime = time;
+            }
+            return {
+              background: getComputedStyle(document.body).backgroundColor,
+              ink: getComputedStyle(document.body).color,
+              title: getComputedStyle(document.querySelector("main h2")!).color,
+              tagline: getComputedStyle(document.querySelector("header p")!).color,
+              footer: getComputedStyle(document.querySelector("footer a")!).color,
+            };
+          };
+          const start = sample(0);
+          const midpoint = sample(150);
+          const end = sample(300);
+          for (const animation of animations) animation.finish();
+          return { transitions, start, midpoint, end };
+        });
+        return { result };
+      });
       await change();
       await expect(page.locator("html")).toHaveClass(new RegExp(effectiveTheme));
-      const { transitions, start, midpoint, end } = await page.evaluate(async () => {
-        await new Promise(requestAnimationFrame);
-        const animations = document.documentElement.getAnimations().filter(
-          (animation) => animation instanceof CSSTransition,
-        );
-        const transitions = animations.map((animation) => ({
-          timing: {
-            duration: animation.effect!.getTiming().duration,
-            delay: animation.effect!.getTiming().delay,
-            easing: animation.effect!.getTiming().easing,
-          },
-          progress: animation.effect!.getComputedTiming().progress!,
-        }));
-        const sample = (time: number) => {
-          for (const animation of animations) {
-            animation.pause();
-            animation.currentTime = time;
-          }
-          return {
-            background: getComputedStyle(document.body).backgroundColor,
-            ink: getComputedStyle(document.body).color,
-            title: getComputedStyle(document.querySelector("main h2")!).color,
-            tagline: getComputedStyle(document.querySelector("header p")!).color,
-            footer: getComputedStyle(document.querySelector("footer a")!).color,
-          };
-        };
-        const start = sample(0);
-        const midpoint = sample(150);
-        const end = sample(300);
-        for (const animation of animations) animation.finish();
-        return { transitions, start, midpoint, end };
-      });
+      const { transitions, start, midpoint, end } = await fade.evaluate(({ result }) => result);
+      await fade.dispose();
       expect(transitions.length).toBeGreaterThan(0);
       for (const key of ["background", "ink", "tagline"] as const) {
         expect(midpoint[key]).not.toBe(start[key]);
@@ -53,6 +70,7 @@ for (const lang of ["en", "tr"]) {
       }
       for (const transition of transitions) expect(transition.timing).toEqual({ duration: 300, delay: 0, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
       const progress = transitions.map((transition) => transition.progress);
+      expect(Math.min(...progress)).toBeGreaterThan(0);
       expect(Math.max(...progress) - Math.min(...progress)).toBeLessThanOrEqual(0.02);
       expect(midpoint.title).toBe(midpoint.ink);
       expect(midpoint.footer).toBe(midpoint.tagline);

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { Children, cloneElement, isValidElement, useId, type ComponentPropsWithoutRef } from "react";
 import { PostHeader } from "~/components/header/post-header/post-header";
 import { Footer } from "~/components/footer/footer";
-import { isLang } from "@data/posts/types";
-import { getPostParams, getPostBySlug } from "@data/posts/server";
+import { isLang, type Lang } from "@data/posts/types";
+import { getAllSlugs, getPostParams, getPostBySlug } from "@data/posts/server";
 
 type Props = {
   readonly params: Promise<{ readonly lang: string; readonly slug: string }>;
@@ -40,6 +40,28 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+const translatedSlugs = [
+  { en: "javascript-basics-hoisting", tr: "javascript-temelleri-hoisting" },
+  {
+    en: "understanding-decorators-through-basic-concepts-of-expressjs",
+    tr: "decoratorleri-expressjs-temel-konseptleri-uzerinden-anlamak",
+  },
+  {
+    en: "micro-frontends-architecture-with-webpack-module-federation-part-2",
+    tr: "webpack-module-federation-ile-micro-frontend-mimarisi-bolum-2",
+  },
+];
+
+function postAlternates(lang: Lang, slug: string, other: Lang, available: readonly string[]) {
+  const canonical = `https://doganozturk.dev/${lang}/${slug}/`;
+  const translation = translatedSlugs.find((pair) => pair[lang] === slug)?.[other] ?? slug;
+  const languages = { [lang]: canonical };
+  if (available.includes(translation)) {
+    languages[other] = `https://doganozturk.dev/${other}/${translation}/`;
+  }
+  return { canonical, languages };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
 
@@ -53,18 +75,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
+  const other = lang === "en" ? "tr" : "en";
   const { title, description, permalink, date } = post.frontmatter;
 
   return {
     title,
     description,
-    alternates: {
-      canonical: `https://doganozturk.dev/${lang}/${slug}/`,
-      languages: {
-        en: `https://doganozturk.dev/en/${slug}/`,
-        tr: `https://doganozturk.dev/tr/${slug}/`,
-      },
-    },
+    alternates: postAlternates(lang, slug, other, getAllSlugs(other)),
     twitter: {
       card: "summary",
       site: "Doğan Öztürk | Blog",
