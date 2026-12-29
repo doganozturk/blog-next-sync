@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  // Bound concurrent connections to the local Python static server.
+  // Bound concurrent connections to the local static server.
   workers: 2,
   testDir: "./test/browser",
   testMatch: "**/*.browser.ts",
@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: "python3 -m http.server 8830 --bind 127.0.0.1 --directory out",
+    command: "node test/browser/server.mjs",
     url: "http://127.0.0.1:8830/en/",
     reuseExistingServer: !process.env.CI,
   },
