@@ -9,9 +9,13 @@ const serve = sirv("out", {
   },
 });
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   // Next.js emits $ in route filenames. sirv's decodeURI leaves %24 encoded.
   const [path] = request.url.split("?");
   request.url = path.replaceAll("%24", "$").replace(/\/$/, "/index.html");
   serve(request, response);
-}).listen(8830, "127.0.0.1");
+});
+
+server.listen(Number(process.argv[2] ?? 8830), "127.0.0.1", () => {
+  console.log(`http://127.0.0.1:${server.address().port}`);
+});
