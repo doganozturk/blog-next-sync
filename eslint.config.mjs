@@ -58,7 +58,7 @@ export default [
   mechanicalConfig,
   allowDefaultExports([
     "eslint.config.mjs",
-    "next-sitemap.config.js",
+    "src/app/sitemap.ts",
     "playwright.config.ts",
     "test/browser/config.ts",
     "src/app/**/{page,layout}.{js,jsx,ts,tsx}",

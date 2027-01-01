@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://doganozturk.dev
+
+# Sitemaps
+Sitemap: https://doganozturk.dev/sitemap.xml

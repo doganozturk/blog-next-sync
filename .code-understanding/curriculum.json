@@ -494,7 +494,7 @@
           "followups": [
             "What does 'next build' produce?",
             "What's postbuild and when does it run?",
-            "What are next-sitemap and next-image-export-optimizer doing?"
+            "Which files does the build check before next-image-export-optimizer runs?"
           ]
         },
         {
@@ -568,8 +568,8 @@
           "id": "sitemap-trace",
           "type": "explore",
           "prompt": "Find out/sitemap.xml and out/robots.txt. Where are these generated from?",
-          "hints": ["Check next-sitemap.config.js", "robots.txt might be in public/"],
-          "answerGuide": "sitemap.xml from next-sitemap postbuild script using next-sitemap.config.js, robots.txt is static from public/"
+          "hints": ["Check src/app/sitemap.ts", "Look in public/"],
+          "answerGuide": "Next.js generates sitemap.xml during the build using getPostParams() and copies public/robots.txt into out/."
         }
       ]
     }

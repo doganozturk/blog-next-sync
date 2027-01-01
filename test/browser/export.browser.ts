@@ -84,7 +84,8 @@ test("the listing and manifest reference published icons", async ({ page, reques
 test("robots advertises a sitemap containing every listing and post", async ({ page, request }) => {
   const robots = await request.get("/robots.txt");
   await expect(robots).toBeOK();
-  expect(await robots.text()).toContain(`Sitemap: ${site}/sitemap.xml`);
+  const directives = (await robots.text()).split(/\r?\n/).filter((line) => line && !line.startsWith("#"));
+  expect(directives).toEqual(["User-agent: *", "Allow: /", `Host: ${site}`, `Sitemap: ${site}/sitemap.xml`]);
   const sitemap = await request.get("/sitemap.xml");
   await expect(sitemap).toBeOK();
   const locations = await page.evaluate(
@@ -94,5 +95,5 @@ test("robots advertises a sitemap containing every listing and post", async ({ p
     },
     await sitemap.text(),
   );
-  expect(locations).toEqual(expect.arrayContaining(routes.map(({ route }) => site + route)));
+  expect(locations.sort()).toEqual([`${site}/`, ...routes.map(({ route }) => site + route)].sort());
 });
