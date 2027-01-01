@@ -23,10 +23,7 @@ describe("PostVideo", () => {
 
     const img = screen.getByAltText(defaultProps.title);
     expect(img).toBeInTheDocument();
-    expect(img).toHaveAttribute(
-      "src",
-      `https://img.youtube.com/vi/${defaultProps.id}/maxresdefault.jpg`
-    );
+    expect(img).toHaveAttribute("src", `https://img.youtube.com/vi/${defaultProps.id}/maxresdefault.jpg`);
   });
 
   it("thumbnail image has lazy loading enabled", () => {
@@ -58,10 +55,7 @@ describe("PostVideo", () => {
     fireEvent.click(button);
 
     const iframe = screen.getByTitle(defaultProps.title);
-    expect(iframe).toHaveAttribute(
-      "src",
-      `https://www.youtube.com/embed/${defaultProps.id}?autoplay=1`
-    );
+    expect(iframe).toHaveAttribute("src", `https://www.youtube.com/embed/${defaultProps.id}?autoplay=1`);
   });
 
   it("the embedded player measures 560 by 315 pixels", () => {
@@ -88,5 +82,4 @@ describe("PostVideo", () => {
     const iframe = screen.getByTitle(defaultProps.title);
     expect(iframe).toHaveAttribute("allowfullscreen");
   });
-
 });

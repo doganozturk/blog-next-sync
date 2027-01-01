@@ -3,16 +3,10 @@ import { cleanup } from "@testing-library/react";
 import * as matchers from "@testing-library/jest-dom/matchers";
 import type { ComponentType } from "react";
 
-export const dynamicComponentLoaders = new Map<
-  ComponentType,
-  () => Promise<ComponentType>
->();
+export const dynamicComponentLoaders = new Map<ComponentType, () => Promise<ComponentType>>();
 
 await mock.module("next/dynamic", () => ({
-  default: (
-    loader: () => Promise<ComponentType>,
-    options?: { loading?: ComponentType },
-  ) => {
+  default: (loader: () => Promise<ComponentType>, options?: { loading?: ComponentType }) => {
     const Loading = options?.loading ?? (() => null);
     dynamicComponentLoaders.set(Loading, loader);
     return Loading;

@@ -12,12 +12,7 @@ interface PostImageProps {
 const DEFAULT_WIDTH = 800;
 const DEFAULT_HEIGHT = 600;
 
-export function PostImage({
-  src,
-  alt,
-  width = DEFAULT_WIDTH,
-  height = DEFAULT_HEIGHT,
-}: PostImageProps) {
+export function PostImage({ src, alt, width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT }: PostImageProps) {
   return (
     <div className="-mx-4 md:mx-0">
       <ExportedImage

@@ -28,7 +28,9 @@ function MarkdownTable({ children, label, ...props }: ComponentPropsWithoutRef<"
       aria-labelledby={`${labelId} ${headerId}`}
       tabIndex={0}
     >
-      <span hidden id={labelId}>{label}</span>
+      <span hidden id={labelId}>
+        {label}
+      </span>
       <table {...props}>{sections}</table>
     </div>
   );
@@ -111,7 +113,9 @@ export default async function PostPage({ params }: Props) {
   }
 
   if (!getPostBySlug(slug, lang)) notFound();
-  const { default: Content }: { readonly default: MDXContent } = await import(`@content/posts/${lang}/${slug}/index.mdx`);
+  const { default: Content }: { readonly default: MDXContent } = await import(
+    `@content/posts/${lang}/${slug}/index.mdx`
+  );
 
   return (
     <>

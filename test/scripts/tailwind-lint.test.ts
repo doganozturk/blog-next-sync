@@ -6,22 +6,28 @@ const blogRoot = resolve(import.meta.dir, "../..");
 const fixtureFile = "src/components/post-video/post-video.tsx";
 
 function lint(source: string, filename = fixtureFile) {
-  const result = spawnSync(process.execPath, ["x", "--no-install", "eslint", ".", "--stdin", "--stdin-filename", filename], {
-    cwd: blogRoot,
-    encoding: "utf8",
-    input: source,
-    env: {
-      ...process.env,
-      TMPDIR: "/private/tmp",
-      BUN_INSTALL_CACHE_DIR: "/private/tmp/bun-cache-blog-lint",
+  const result = spawnSync(
+    process.execPath,
+    ["x", "--no-install", "eslint", ".", "--stdin", "--stdin-filename", filename],
+    {
+      cwd: blogRoot,
+      encoding: "utf8",
+      input: source,
+      env: {
+        ...process.env,
+        TMPDIR: "/private/tmp",
+        BUN_INSTALL_CACHE_DIR: "/private/tmp/bun-cache-blog-lint",
+      },
     },
-  });
+  );
   return { status: result.status, output: `${result.stdout}\n${result.stderr}` };
 }
 
 describe("Blog authoring rules", () => {
   test("accepts theme, Typography, variants, and shared colors", () => {
-    const result = lint(`export const Valid = () => <article className="prose prose-stone dark:prose-invert font-serif md:px-6 [&_code]:text-sm text-ink" />;`);
+    const result = lint(
+      `export const Valid = () => <article className="prose prose-stone dark:prose-invert font-serif md:px-6 [&_code]:text-sm text-ink" />;`,
+    );
     expect(result.status).toBe(0);
   }, 20_000);
 
@@ -29,12 +35,16 @@ describe("Blog authoring rules", () => {
     ["unknown utility", "flex-cols", "shadcn/no-unknown-classes", "Did you mean"],
     ["unknown variant", "hovr:flex", "shadcn/no-unknown-classes", "Did you mean"],
     ["avoidable arbitrary value", "p-[13px]", "shadcn/no-arbitrary-values", "Use"],
-  ])("reports %s", (_name, utility, rule, guidance) => {
-    const result = lint(`export const Invalid = () => <div className="${utility}" />;`);
-    expect(result.status).not.toBe(0);
-    expect(result.output).toContain(rule);
-    expect(result.output).toContain(guidance);
-  }, 20_000);
+  ])(
+    "reports %s",
+    (_name, utility, rule, guidance) => {
+      const result = lint(`export const Invalid = () => <div className="${utility}" />;`);
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain(rule);
+      expect(result.output).toContain(guidance);
+    },
+    20_000,
+  );
 
   test("rejects authored inline presentation", () => {
     const result = lint("export const Invalid = () => <div style={{ color: 'red' }} />;");
@@ -81,9 +91,13 @@ describe("Blog post media", () => {
     ["<video />", "PostVideo"],
     ["<PostDiagram><iframe /></PostDiagram>", "PostVideo"],
     ["<PostDiagram><video /></PostDiagram>", "PostVideo"],
-  ])("rejects %s", (source, component) => {
-    const result = lint(source, "content/posts/tr/media/index.mdx");
-    expect(result.status).toBe(1);
-    expect(result.output).toContain(component);
-  }, 20_000);
+  ])(
+    "rejects %s",
+    (source, component) => {
+      const result = lint(source, "content/posts/tr/media/index.mdx");
+      expect(result.status).toBe(1);
+      expect(result.output).toContain(component);
+    },
+    20_000,
+  );
 });

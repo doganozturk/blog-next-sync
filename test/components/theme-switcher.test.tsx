@@ -68,9 +68,7 @@ describe("ThemeSwitcherClient", () => {
 
 describe("ThemeSwitcher", () => {
   it("renders placeholder loading markup when SSR is disabled", async () => {
-    const { ThemeSwitcher } = await import(
-      "@/components/theme-switcher/theme-switcher"
-    );
+    const { ThemeSwitcher } = await import("@/components/theme-switcher/theme-switcher");
     const { container } = render(<ThemeSwitcher />);
     const placeholder = container.querySelector("span");
 
@@ -81,9 +79,7 @@ describe("ThemeSwitcher", () => {
   it("loads a client that can switch the theme", async () => {
     mockSetTheme.mockClear();
     mockTheme = "system";
-    const { ThemeSwitcher } = await import(
-      "@/components/theme-switcher/theme-switcher"
-    );
+    const { ThemeSwitcher } = await import("@/components/theme-switcher/theme-switcher");
     const { rerender } = render(<ThemeSwitcher />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
 

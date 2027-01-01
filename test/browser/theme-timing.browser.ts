@@ -22,9 +22,7 @@ for (const lang of ["en", "tr"]) {
           observer.observe(root, { attributes: true, attributeFilter: ["class"] });
         });
         const result = changed.then(async () => {
-          const animations = root.getAnimations().filter(
-            (animation) => animation instanceof CSSTransition,
-          );
+          const animations = root.getAnimations().filter((animation) => animation instanceof CSSTransition);
           // Freeze before yielding. A busy frame can outlast the entire fade.
           for (const animation of animations) {
             if (animation.playState !== "running" || animation.playbackRate !== 1) {
@@ -80,7 +78,8 @@ for (const lang of ["en", "tr"]) {
         expect(midpoint[key]).not.toBe(start[key]);
         expect(midpoint[key]).not.toBe(end[key]);
       }
-      for (const transition of transitions) expect(transition.timing).toEqual({ duration: 300, delay: 0, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+      for (const transition of transitions)
+        expect(transition.timing).toEqual({ duration: 300, delay: 0, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
       const progress = transitions.map((transition) => {
         if (typeof transition.progress !== "number") throw new Error("Fade is outside its active phase");
         return transition.progress;
@@ -89,7 +88,13 @@ for (const lang of ["en", "tr"]) {
       expect(Math.max(...progress) - Math.min(...progress)).toBeLessThanOrEqual(0.02);
       expect(midpoint.title).toBe(midpoint.ink);
       expect(midpoint.footer).toBe(midpoint.tagline);
-      await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSTransition).length)).toBe(0);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.getAnimations().filter((animation) => animation instanceof CSSTransition).length,
+          ),
+        )
+        .toBe(0);
     };
 
     await checkFade(() => control.click(), "dark");
@@ -101,7 +106,11 @@ for (const lang of ["en", "tr"]) {
     const checkImmediate = async (change: () => Promise<unknown>, effectiveTheme: "light" | "dark") => {
       await change();
       await expect(page.locator("html")).toHaveClass(new RegExp(effectiveTheme));
-      expect(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSTransition).length)).toBe(0);
+      expect(
+        await page.evaluate(
+          () => document.getAnimations().filter((animation) => animation instanceof CSSTransition).length,
+        ),
+      ).toBe(0);
     };
     await checkImmediate(() => page.emulateMedia({ colorScheme: "dark" }), "dark");
     await checkImmediate(() => page.emulateMedia({ colorScheme: "light" }), "light");
@@ -116,7 +125,8 @@ for (const lang of ["en", "tr"]) {
     const post = page.locator("main a").first();
     for (let visit = 0; visit < 2; visit++) {
       for (const region of ["header", "main", "main a", "footer"]) {
-        for (const element of await page.locator(region).all()) await expect(element).toHaveCSS("animation-name", "none");
+        for (const element of await page.locator(region).all())
+          await expect(element).toHaveCSS("animation-name", "none");
       }
       await post.focus();
       expect(await post.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none");

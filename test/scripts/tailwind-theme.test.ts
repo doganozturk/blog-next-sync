@@ -19,9 +19,7 @@ describe("Blog styling checks", () => {
   });
 
   test("lints the full Blog without shadcn compiler fallback warnings", () => {
-    const result = spawnSync(process.execPath, [
-      "x", "--no-install", "eslint", ".",
-    ], {
+    const result = spawnSync(process.execPath, ["x", "--no-install", "eslint", "."], {
       cwd: blogRoot,
       encoding: "utf8",
     });

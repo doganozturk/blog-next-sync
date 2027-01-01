@@ -1,7 +1,4 @@
-import {
-  type PostSummary,
-  PostSummaryListItem,
-} from "./post-summary-list-item/post-summary-list-item";
+import { type PostSummary, PostSummaryListItem } from "./post-summary-list-item/post-summary-list-item";
 
 interface PostSummaryListProps {
   readonly data: readonly PostSummary[];

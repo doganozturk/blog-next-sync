@@ -36,9 +36,7 @@ describe("MainHeader", () => {
     render(<MainHeader lang="en" />);
 
     const info = screen.getByText(/Reflections on technology,/);
-    expect(info).toHaveTextContent(
-      "Reflections on technology, culture, and life"
-    );
+    expect(info).toHaveTextContent("Reflections on technology, culture, and life");
   });
 
   it("renders link to home page with locale", () => {

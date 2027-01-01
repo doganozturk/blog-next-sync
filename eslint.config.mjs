@@ -27,18 +27,24 @@ const postMedia = {
   create(context) {
     return {
       "MDImage, MDImageReference"(node) {
-        context.report({ node, message: "Replace Markdown images with PostImage, or use <img> inside PostDiagram for wide diagrams." });
+        context.report({
+          node,
+          message: "Replace Markdown images with PostImage, or use <img> inside PostDiagram for wide diagrams.",
+        });
       },
       "JSXOpeningElement[name.name='img']"(node) {
-        const inDiagram = context.sourceCode.getAncestors(node).some(
-          (ancestor) => ancestor.type === "JSXElement" && ancestor.openingElement.name.name === "PostDiagram",
-        );
+        const inDiagram = context.sourceCode
+          .getAncestors(node)
+          .some((ancestor) => ancestor.type === "JSXElement" && ancestor.openingElement.name.name === "PostDiagram");
         if (!inDiagram) {
           context.report({ node, message: "Use PostImage or wrap wide diagrams in PostDiagram." });
         }
       },
       "JSXOpeningElement[name.name='iframe'], JSXOpeningElement[name.name='video']"(node) {
-        context.report({ node, message: "Raw video and iframe elements are unsupported. Use PostVideo for YouTube videos." });
+        context.report({
+          node,
+          message: "Raw video and iframe elements are unsupported. Use PostVideo for YouTube videos.",
+        });
       },
     };
   },

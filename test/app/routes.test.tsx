@@ -4,8 +4,14 @@ import { render, screen, within } from "@testing-library/react";
 import RootPage from "../../src/app/page";
 import RootLayout, { metadata } from "../../src/app/layout";
 import LangLayout, { generateStaticParams as languages } from "../../src/app/[lang]/layout";
-import HomePage, { generateMetadata as homeMetadata, generateStaticParams as homeParams } from "../../src/app/[lang]/page";
-import PostPage, { generateMetadata as postMetadata, generateStaticParams as postParams } from "../../src/app/[lang]/[slug]/page";
+import HomePage, {
+  generateMetadata as homeMetadata,
+  generateStaticParams as homeParams,
+} from "../../src/app/[lang]/page";
+import PostPage, {
+  generateMetadata as postMetadata,
+  generateStaticParams as postParams,
+} from "../../src/app/[lang]/[slug]/page";
 
 test("root redirects and retains site metadata and children", () => {
   expect(RootPage).toThrow("NEXT_REDIRECT");
@@ -41,7 +47,6 @@ test("post routes derive static metadata and reject missing content", async () =
   }
 });
 
-
 test("post routes render the loaded document inside the article", async () => {
   await mock.module("@content/posts/en/bosphorus-metal-fest-2026/index.mdx", () => ({
     default: () => <p>Loaded post document</p>,
@@ -55,17 +60,30 @@ test("post routes name focusable Markdown table regions from their headers", asy
   const content: MDXContent = ({ components }) => {
     const Table = components?.table;
     if (!Table || typeof Table === "string") throw new Error("Expected a Markdown table component");
-    return <>
-      {["Column", "Status", ""].map((heading) => (
-        <Table key={heading}>
-          <thead><tr><th>{heading}</th></tr></thead>
-          <tbody><tr><td>Value</td></tr></tbody>
-        </Table>
-      ))}
-    </>;
+    return (
+      <>
+        {["Column", "Status", ""].map((heading) => (
+          <Table key={heading}>
+            <thead>
+              <tr>
+                <th>{heading}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Value</td>
+              </tr>
+            </tbody>
+          </Table>
+        ))}
+      </>
+    );
   };
 
-  for (const [lang, label] of [["en", "Scrollable table"], ["tr", "Kaydırılabilir tablo"]] as const) {
+  for (const [lang, label] of [
+    ["en", "Scrollable table"],
+    ["tr", "Kaydırılabilir tablo"],
+  ] as const) {
     const slug = "cross-platform-development-react-native-web";
     await mock.module(`@content/posts/${lang}/${slug}/index.mdx`, () => ({ default: content }));
     const page = await PostPage({ params: Promise.resolve({ lang, slug }) });

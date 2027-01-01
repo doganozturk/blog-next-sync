@@ -11,8 +11,14 @@ const routes = ["en", "tr"].flatMap((lang) => [
 
 const translations = [
   ["/en/javascript-basics-hoisting/", "/tr/javascript-temelleri-hoisting/"],
-  ["/en/understanding-decorators-through-basic-concepts-of-expressjs/", "/tr/decoratorleri-expressjs-temel-konseptleri-uzerinden-anlamak/"],
-  ["/en/micro-frontends-architecture-with-webpack-module-federation-part-2/", "/tr/webpack-module-federation-ile-micro-frontend-mimarisi-bolum-2/"],
+  [
+    "/en/understanding-decorators-through-basic-concepts-of-expressjs/",
+    "/tr/decoratorleri-expressjs-temel-konseptleri-uzerinden-anlamak/",
+  ],
+  [
+    "/en/micro-frontends-architecture-with-webpack-module-federation-part-2/",
+    "/tr/webpack-module-federation-ile-micro-frontend-mimarisi-bolum-2/",
+  ],
 ];
 
 for (const { lang, slug, route } of routes) {
@@ -26,16 +32,20 @@ for (const { lang, slug, route } of routes) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     if (slug) {
       await expect(page.locator("article h1")).toHaveText(/\S/);
-      const body = page.locator("article p").filter({ hasText: /\S/, hasNotText: /This article is also available|Bu makale İngilizce/ });
+      const body = page
+        .locator("article p")
+        .filter({ hasText: /\S/, hasNotText: /This article is also available|Bu makale İngilizce/ });
       await expect(body.first()).toBeVisible();
     }
     await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute("href", site + route);
     const pair = translations.find((paths) => paths.includes(route));
-    const expected = routes.filter((entry) => pair ? pair.includes(entry.route) : entry.slug === slug);
+    const expected = routes.filter((entry) => (pair ? pair.includes(entry.route) : entry.slug === slug));
     if (pair) expect(expected).toHaveLength(2);
-    const links = await page.locator("head link[hreflang]").evaluateAll((elements) =>
-      elements.map((link) => [link.getAttribute("hreflang"), link.getAttribute("href"), link.getAttribute("rel")])
-    );
+    const links = await page
+      .locator("head link[hreflang]")
+      .evaluateAll((elements) =>
+        elements.map((link) => [link.getAttribute("hreflang"), link.getAttribute("href"), link.getAttribute("rel")]),
+      );
     expect(links.sort()).toEqual(expected.map((entry) => [entry.lang, site + entry.route, "alternate"]).sort());
   });
 }
@@ -77,9 +87,12 @@ test("robots advertises a sitemap containing every listing and post", async ({ p
   expect(await robots.text()).toContain(`Sitemap: ${site}/sitemap.xml`);
   const sitemap = await request.get("/sitemap.xml");
   await expect(sitemap).toBeOK();
-  const locations = await page.evaluate((xml) => {
-    const document = new DOMParser().parseFromString(xml, "application/xml");
-    return Array.from(document.querySelectorAll("urlset > url > loc"), (loc) => loc.textContent);
-  }, await sitemap.text());
+  const locations = await page.evaluate(
+    (xml) => {
+      const document = new DOMParser().parseFromString(xml, "application/xml");
+      return Array.from(document.querySelectorAll("urlset > url > loc"), (loc) => loc.textContent);
+    },
+    await sitemap.text(),
+  );
   expect(locations).toEqual(expect.arrayContaining(routes.map(({ route }) => site + route)));
 });

@@ -41,10 +41,7 @@ describe("Footer", () => {
     render(<Footer />);
 
     const linkedinLink = screen.getByText("LinkedIn");
-    expect(linkedinLink).toHaveAttribute(
-      "href",
-      "https://linkedin.com/in/doganozturk"
-    );
+    expect(linkedinLink).toHaveAttribute("href", "https://linkedin.com/in/doganozturk");
     expect(linkedinLink).toHaveAttribute("target", "_blank");
     expect(linkedinLink).toHaveAttribute("rel", "noopener");
   });

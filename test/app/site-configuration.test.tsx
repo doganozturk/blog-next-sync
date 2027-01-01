@@ -14,8 +14,10 @@ test("MDX content receives media components and can override them", () => {
 });
 
 test("static export and sitemap use compatible output and canonical site configuration", async () => {
-  const { default: next } = await import(new URL("../../next.config.ts", import.meta.url).href) as { default: NextConfig };
-  const { default: sitemap } = await import(new URL("../../next-sitemap.config.js", import.meta.url).href) as {
+  const { default: next } = (await import(new URL("../../next.config.ts", import.meta.url).href)) as {
+    default: NextConfig;
+  };
+  const { default: sitemap } = (await import(new URL("../../next-sitemap.config.js", import.meta.url).href)) as {
     default: { siteUrl: string; outDir: string; generateRobotsTxt: boolean };
   };
   expect(next.output).toBe("export");

@@ -11,11 +11,7 @@ function getPostsDirectory(lang: Lang): string {
   return path.join(CONTENT_DIR, lang);
 }
 
-function parseFrontmatter(
-  data: Record<string, unknown>,
-  lang: Lang,
-  slug: string
-): PostFrontmatter {
+function parseFrontmatter(data: Record<string, unknown>, lang: Lang, slug: string): PostFrontmatter {
   const title = data.title;
   const description = data.description;
   const date = data.date;

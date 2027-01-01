@@ -37,7 +37,10 @@ export function Footer() {
       <ul className="-mx-2 flex flex-wrap">
         {links.map(({ linkProps, label }) => (
           <li key={linkProps.href}>
-            <a {...linkProps} className="flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-muted hover:text-accent">
+            <a
+              {...linkProps}
+              className="flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-muted hover:text-accent"
+            >
               {label}
             </a>
           </li>

@@ -2,8 +2,8 @@ import { expect, test, type Locator } from "@playwright/test";
 
 async function readCodeAppearance(pre: Locator, theme: "light" | "dark") {
   return pre.evaluate((element, selectedTheme) => {
-    const token = [...element.querySelectorAll<HTMLElement>("span")].find((span) =>
-      span.style.getPropertyValue("--shiki-light") !== span.style.getPropertyValue("--shiki-dark"),
+    const token = [...element.querySelectorAll<HTMLElement>("span")].find(
+      (span) => span.style.getPropertyValue("--shiki-light") !== span.style.getPropertyValue("--shiki-dark"),
     );
     if (!token) throw new Error("Expected a syntax token with distinct light and dark colors");
     const color = getComputedStyle(token).color;
@@ -23,7 +23,8 @@ async function readCodeAppearance(pre: Locator, theme: "light" | "dark") {
     };
     const foregroundLuminance = luminance(color);
     const backgroundLuminance = luminance(background);
-    const contrast = (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    const contrast =
+      (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
       (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
 
     const fontProbe = token.cloneNode(false) as HTMLElement;
@@ -147,7 +148,10 @@ test("video respects reduced motion and supports keyboard activation", async ({ 
   expect(await button.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
   await expect(button.locator("span")).toHaveCSS("transition-duration", "0s");
   await page.keyboard.press("Enter");
-  await expect(page.getByTitle("Web Components", { exact: true })).toHaveAttribute("src", "https://www.youtube.com/embed/IGDJyP_-p6A?autoplay=1");
+  await expect(page.getByTitle("Web Components", { exact: true })).toHaveAttribute(
+    "src",
+    "https://www.youtube.com/embed/IGDJyP_-p6A?autoplay=1",
+  );
 });
 
 test("inline code has a padded highlight without generated backticks in both themes", async ({ page }) => {
@@ -160,16 +164,18 @@ test("inline code has a padded highlight without generated backticks in both the
       expect(await code.count()).toBeGreaterThan(0);
       for (const theme of ["light", "dark"]) {
         await expect(page.locator("html")).toHaveClass(new RegExp(theme));
-        const appearances = await code.evaluateAll((elements) => elements.map((element) => {
-          const style = getComputedStyle(element);
-          return {
-            background: style.backgroundColor,
-            padding: Number.parseFloat(style.paddingLeft),
-            radius: Number.parseFloat(style.borderRadius),
-            before: getComputedStyle(element, "::before").content,
-            after: getComputedStyle(element, "::after").content,
-          };
-        }));
+        const appearances = await code.evaluateAll((elements) =>
+          elements.map((element) => {
+            const style = getComputedStyle(element);
+            return {
+              background: style.backgroundColor,
+              padding: Number.parseFloat(style.paddingLeft),
+              radius: Number.parseFloat(style.borderRadius),
+              before: getComputedStyle(element, "::before").content,
+              after: getComputedStyle(element, "::after").content,
+            };
+          }),
+        );
         for (const appearance of appearances) {
           expect(appearance.background).not.toBe("rgba(0, 0, 0, 0)");
           expect(appearance.padding).toBeGreaterThan(0);
@@ -264,7 +270,11 @@ test("article images and code blocks reach mobile edges while desktop stays cont
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [390, 767, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/en/how-do-we-test-our-front-end-applications-in-trendyol-go-part-2/", "/tr/amsterdam-jsnation-2019/", "/tr/javascript-temelleri-hoisting/"]) {
+    for (const path of [
+      "/en/how-do-we-test-our-front-end-applications-in-trendyol-go-part-2/",
+      "/tr/amsterdam-jsnation-2019/",
+      "/tr/javascript-temelleri-hoisting/",
+    ]) {
       await page.goto(path);
       const sections = page.locator("article img:not(button img), article pre");
       expect(await sections.count()).toBeGreaterThan(0);
@@ -291,10 +301,15 @@ test("a wide table scrolls inside the article without splitting identifiers", as
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/en/improvements-on-my-software-factory-and-agentic-workflows/");
   const region = page.getByRole("region", { name: "Multiplexer terms table" });
-  await region.getByRole("cell").first().evaluate((cell) => {
-    cell.textContent = "LongIdentifier".repeat(20);
+  await region
+    .getByRole("cell")
+    .first()
+    .evaluate((cell) => {
+      cell.textContent = "LongIdentifier".repeat(20);
+    });
+  await region.evaluate((element) => {
+    element.scrollLeft = 100;
   });
-  await region.evaluate((element) => { element.scrollLeft = 100; });
   expect(await region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
@@ -314,7 +329,10 @@ test("listing and post footers link to email and external profiles", async ({ pa
   for (const route of ["/en/", "/tr/web-components/"]) {
     await page.goto(route);
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:doganozturk2005@gmail.com");
+    await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute(
+      "href",
+      "mailto:doganozturk2005@gmail.com",
+    );
     for (const [name, href] of [
       ["X", "https://x.com/dodothebird"],
       ["GitHub", "https://github.com/doganozturk"],

@@ -7,7 +7,7 @@ describe("Header", () => {
     render(
       <Header lang="en" type={HeaderType.Main}>
         <span>Test Child</span>
-      </Header>
+      </Header>,
     );
 
     expect(screen.getByText("Test Child")).toBeInTheDocument();
@@ -18,12 +18,10 @@ describe("Header", () => {
     render(
       <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
-      </Header>
+      </Header>,
     );
 
-    expect(
-      screen.getByText("\u00a0", { normalizer: (text) => text }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("\u00a0", { normalizer: (text) => text })).toBeInTheDocument();
   });
 
   it("renders link to home page with locale", async () => {
@@ -31,7 +29,7 @@ describe("Header", () => {
     render(
       <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
-      </Header>
+      </Header>,
     );
 
     const link = screen.getByRole("link");
@@ -43,7 +41,7 @@ describe("Header", () => {
     render(
       <Header lang="en" type={HeaderType.Post}>
         <span>Content</span>
-      </Header>
+      </Header>,
     );
 
     const link = screen.getByRole("link");
@@ -55,7 +53,7 @@ describe("Header", () => {
     render(
       <Header lang="en" type={HeaderType.Main}>
         <span>Content</span>
-      </Header>
+      </Header>,
     );
 
     const link = screen.getByRole("link");

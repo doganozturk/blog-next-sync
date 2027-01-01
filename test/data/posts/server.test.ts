@@ -1,12 +1,7 @@
 import { describe, expect, it, spyOn, beforeEach, afterEach } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  getAllPosts,
-  getAllSlugs,
-  getPostParams,
-  getPostBySlug,
-} from "@data/posts/server";
+import { getAllPosts, getAllSlugs, getPostParams, getPostBySlug } from "@data/posts/server";
 
 describe("getAllPosts", () => {
   it("returns posts sorted by date descending", () => {
@@ -72,8 +67,7 @@ describe("getAllPosts", () => {
     const setupMocks = (invalidContent: string) => {
       existsSyncSpy.mockImplementation((p: string) => {
         if (p === path.join(CONTENT_DIR, "en")) return true;
-        if (p === path.join(CONTENT_DIR, "en", "invalid-post", "index.mdx"))
-          return true;
+        if (p === path.join(CONTENT_DIR, "en", "invalid-post", "index.mdx")) return true;
         return false;
       });
 

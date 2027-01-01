@@ -20,25 +20,13 @@ function toPostRoute(permalink: string): PostRoute {
   return route as PostRoute;
 }
 
-export function PostSummaryListItem({
-  title,
-  description,
-  permalink,
-  date,
-  lang,
-}: PostSummary) {
+export function PostSummaryListItem({ title, description, permalink, date, lang }: PostSummary) {
   const locale = lang === "tr" ? Locale.tr : Locale.en;
 
   return (
-    <Link
-      href={toPostRoute(permalink)}
-      prefetch={false}
-      className="group block wrap-anywhere"
-    >
+    <Link href={toPostRoute(permalink)} prefetch={false} className="group block wrap-anywhere">
       <time dateTime={date}>{formatDate(date, locale)}</time>
-      <h2 className="font-serif group-hover:text-accent group-focus-visible:text-accent">
-        {title}
-      </h2>
+      <h2 className="font-serif group-hover:text-accent group-focus-visible:text-accent">{title}</h2>
       <p className="mt-3 text-muted">{description}</p>
     </Link>
   );
